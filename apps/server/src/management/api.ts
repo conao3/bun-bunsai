@@ -53,6 +53,7 @@ const snapshotMeta = (
   let entryCount = 0;
   const plain: Record<string, Record<string, unknown>> = {};
   for (const [key, bucket] of data.entries()) {
+    if (bucket.size === 0) continue;
     const parts = key.split("/");
     if (parts[2]) serviceSet.add(parts[2]);
     entryCount += bucket.size;

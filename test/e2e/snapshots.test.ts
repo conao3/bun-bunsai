@@ -5,8 +5,15 @@ import {
   DeleteBucketCommand,
   HeadBucketCommand,
   ListBucketsCommand,
+  PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import {
+  CreateQueueCommand,
+  DeleteQueueCommand,
+  SendMessageCommand,
+  SQSClient,
+} from "@aws-sdk/client-sqs";
 import type { SnapshotMeta } from "../../apps/server/src/management/api.ts";
 
 const { endpoint, requestHandler, uiFetch } = startApp();
@@ -94,4 +101,40 @@ test("snapshot with default name uses snapshot-HHMMSS pattern", async () => {
 test("restore unknown snapshot returns 404", async () => {
   const res = await postJson("/__bunsai/snapshots/nonexistent-id/restore", {});
   expect(res.status).toBe(404);
+});
+
+test("snapshot services list only the services that hold state", async () => {
+  const app = startApp();
+  const config = {
+    endpoint: app.endpoint,
+    region,
+    credentials,
+    requestHandler: app.requestHandler,
+  } as const;
+  const s3Client = new S3Client({ ...config, forcePathStyle: true });
+  const sqsClient = new SQSClient(config);
+
+  const takeSnapshot = async () => {
+    const res = await app.uiFetch("/__bunsai/snapshots", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    });
+    return (await res.json()) as SnapshotMeta;
+  };
+
+  await s3Client.send(new CreateBucketCommand({ Bucket: "held" }));
+  await s3Client.send(
+    new PutObjectCommand({ Bucket: "held", Key: "k", Body: "v" }),
+  );
+  const queue = await sqsClient.send(
+    new CreateQueueCommand({ QueueName: "held" }),
+  );
+  await sqsClient.send(
+    new SendMessageCommand({ QueueUrl: queue.QueueUrl, MessageBody: "m" }),
+  );
+  expect((await takeSnapshot()).services).toEqual(["s3", "sqs"]);
+
+  await sqsClient.send(new DeleteQueueCommand({ QueueUrl: queue.QueueUrl }));
+  expect((await takeSnapshot()).services).toEqual(["s3"]);
 });

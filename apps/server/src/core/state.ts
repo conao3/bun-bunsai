@@ -27,16 +27,19 @@ export const scopedStore = (
 ): ScopedStore => ({
   scope,
   get: <T = unknown>(key: string): T | undefined =>
-    bucketFor(store, scope).get(key) as T | undefined,
+    store.data.get(scopeKey(scope))?.get(key) as T | undefined,
   set: <T = unknown>(key: string, value: T): void => {
     bucketFor(store, scope).set(key, value);
   },
-  delete: (key: string): boolean => bucketFor(store, scope).delete(key),
+  delete: (key: string): boolean =>
+    store.data.get(scopeKey(scope))?.delete(key) ?? false,
   list: <T = unknown>(): { key: string; value: T }[] =>
-    [...bucketFor(store, scope).entries()].map(([key, value]) => ({
-      key,
-      value: value as T,
-    })),
+    [...(store.data.get(scopeKey(scope))?.entries() ?? [])].map(
+      ([key, value]) => ({
+        key,
+        value: value as T,
+      }),
+    ),
 });
 
 export type EnumeratedResource = {

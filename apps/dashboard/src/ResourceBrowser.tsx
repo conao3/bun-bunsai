@@ -4,7 +4,7 @@ import { decideAutoSelect } from "./autoSelect";
 import type { Selection } from "./autoSelect";
 import { groupResourcesByPrefix } from "./groupByPrefix";
 import { useLocation } from "./router";
-import { isSizeWarn } from "./resourceBrowserUtils";
+import { fmtEpochSeconds, isSizeWarn } from "./resourceBrowserUtils";
 import {
   CodeBlock,
   EmptyState,
@@ -187,9 +187,7 @@ function S3BucketDetail({ value }: { value: S3BucketShape }) {
                   <span className="badge size-warn">large</span>
                 )}
               </span>
-              <span className="mono">
-                {new Date(o.lastModified).toLocaleString()}
-              </span>
+              <span className="mono">{fmtEpochSeconds(o.lastModified)}</span>
             </div>
           ))
         )}

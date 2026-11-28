@@ -9,6 +9,8 @@ export type Route =
   | { screen: "snapshots" }
   | { screen: "settings" };
 
+const basePath = "/__dashboard";
+
 const listeners = new Set<() => void>();
 let bound = false;
 
@@ -78,7 +80,8 @@ function safeDecode(s: string): string | null {
 }
 
 export function parseRoute(path: string): Route | null {
-  const seg = path.split("/").filter(Boolean);
+  if (!path.startsWith(`${basePath}/`)) return null;
+  const seg = path.slice(basePath.length).split("/").filter(Boolean);
   if (seg.length === 1 && seg[0] === "overview") return { screen: "overview" };
   if (seg.length === 1 && seg[0] === "log")
     return { screen: "log", requestId: null };
@@ -101,28 +104,34 @@ export function parseRoute(path: string): Route | null {
   return null;
 }
 
+export function buildOverviewPath(): string {
+  return `${basePath}/overview`;
+}
+
 export function buildLogPath(requestId: string | null): string {
-  return requestId ? `/log/${encodeURIComponent(requestId)}` : "/log";
+  return requestId
+    ? `${basePath}/log/${encodeURIComponent(requestId)}`
+    : `${basePath}/log`;
 }
 
 export function buildResourcePath(
   sel: { service: string; key: string } | null,
 ): string {
   return sel
-    ? `/resources/${encodeURIComponent(sel.service)}/${encodeURIComponent(sel.key)}`
-    : "/resources";
+    ? `${basePath}/resources/${encodeURIComponent(sel.service)}/${encodeURIComponent(sel.key)}`
+    : `${basePath}/resources`;
 }
 
 export function buildSnapshotPath(): string {
-  return "/snapshots";
+  return `${basePath}/snapshots`;
 }
 
 export function buildResourceSvcPath(svc: string): string {
-  return withQuery("/resources", new URLSearchParams({ svc }));
+  return withQuery(`${basePath}/resources`, new URLSearchParams({ svc }));
 }
 
 export function buildSettingsPath(): string {
-  return "/settings";
+  return `${basePath}/settings`;
 }
 
 export function withQuery(path: string, query: URLSearchParams): string {

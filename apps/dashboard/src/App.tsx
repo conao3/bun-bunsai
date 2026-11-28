@@ -24,6 +24,7 @@ import { Settings } from "./Settings";
 import { Snapshots } from "./Snapshots";
 import {
   buildLogPath,
+  buildOverviewPath,
   buildResourcePath,
   buildSettingsPath,
   buildSnapshotPath,
@@ -121,7 +122,7 @@ export function App() {
     (v: Screen) => {
       const path =
         v === "overview"
-          ? "/overview"
+          ? buildOverviewPath()
           : v === "resources"
             ? buildResourcePath(null)
             : v === "snapshots"
@@ -187,7 +188,7 @@ export function App() {
       qIdx === -1 ? "" : snap.slice(qIdx + 1),
     );
     const normPath =
-      parseRoute(snapPath) === null || snapPath === "/" ? "/log" : snapPath;
+      parseRoute(snapPath) === null ? buildLogPath(null) : snapPath;
     const next = new URLSearchParams(snapQuery);
     if (!next.has("account")) next.set("account", scope.account);
     if (!next.has("region")) next.set("region", scope.region);

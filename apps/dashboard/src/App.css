@@ -1007,6 +1007,7 @@ body {
   min-height: 0;
   min-width: 0;
   position: relative;
+  container-type: inline-size;
 }
 
 .log-thead,
@@ -1086,6 +1087,28 @@ body {
 .log-row .c-scope {
   color: var(--muted);
   font-size: 11.5px;
+}
+@container (max-width: 704px) {
+  .log-thead,
+  .log-row {
+    grid-template-columns: 96px 92px minmax(0, 1fr) 60px 72px;
+  }
+  .log-thead .c-scope,
+  .log-row .c-scope {
+    display: none;
+  }
+}
+@container (max-width: 460px) {
+  .log-thead,
+  .log-row {
+    grid-template-columns: 92px minmax(0, 1fr) 60px;
+  }
+  .log-thead .c-time,
+  .log-row .c-time,
+  .log-thead .c-lat,
+  .log-row .c-lat {
+    display: none;
+  }
 }
 
 .jump-pill {

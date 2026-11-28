@@ -5,6 +5,7 @@
 <p align="center"><strong>Local AWS API emulator built with Bun (LocalStack alternative)</strong></p>
 
 <p align="center">
+  <a href="https://github.com/conao3/bun-bunsai/actions/workflows/ci.yml"><img src="https://github.com/conao3/bun-bunsai/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
   <a href="https://github.com/conao3/bun-bunsai/releases"><img src="https://img.shields.io/github/v/tag/conao3/bun-bunsai" alt="Latest tag"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/bun-bunsai" alt="License: Apache-2.0"></a>
   <a href="https://github.com/conao3/bun-bunsai/stargazers"><img src="https://img.shields.io/github/stars/conao3/bun-bunsai?style=flat" alt="GitHub stars"></a>

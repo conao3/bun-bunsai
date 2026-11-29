@@ -920,8 +920,14 @@ body {
   padding: 10px 16px;
   border-bottom: 1px solid var(--hairline);
   flex: 0 0 auto;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   background: var(--bg);
+}
+.tb-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 .tb-sep {
   width: 1px;
@@ -948,8 +954,8 @@ body {
   height: 32px;
   padding: 0 10px;
   min-width: 200px;
-  max-width: 320px;
-  flex: 0 1 280px;
+  max-width: 280px;
+  flex: 1 1 200px;
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
   background: var(--card);

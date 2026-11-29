@@ -536,25 +536,26 @@ export function RequestLog({
           />
         </div>
 
-        <div className="gb-spacer" />
-        <span className="count-badge mono">
-          {filtered.length}
-          <span className="cb-lbl">calls</span>
-        </span>
-        {errCount > 0 && (
-          <span className="count-badge mono err">
-            {errCount}
-            <span className="cb-lbl">err</span>
+        <div className="tb-end">
+          <span className="count-badge mono">
+            {filtered.length}
+            <span className="cb-lbl">calls</span>
           </span>
-        )}
-        <button
-          className="btn btn-sm btn-ghost"
-          onClick={clearRequests}
-          disabled={requests.length === 0}
-        >
-          <Ico.trash width="14" height="14" />
-          Clear
-        </button>
+          {errCount > 0 && (
+            <span className="count-badge mono err">
+              {errCount}
+              <span className="cb-lbl">err</span>
+            </span>
+          )}
+          <button
+            className="btn btn-sm btn-ghost"
+            onClick={clearRequests}
+            disabled={requests.length === 0}
+          >
+            <Ico.trash width="14" height="14" />
+            Clear
+          </button>
+        </div>
       </div>
 
       <div

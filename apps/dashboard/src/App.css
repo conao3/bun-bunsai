@@ -1024,8 +1024,13 @@ body {
   gap: 10px;
   padding: var(--row-pad-y) 16px;
 }
+.log-thead,
+.log-rows {
+  scrollbar-gutter: stable;
+}
 .log-thead {
   flex: 0 0 auto;
+  overflow: hidden;
   border-bottom: 1px solid var(--hairline);
   font-size: 10.5px;
   font-weight: 600;

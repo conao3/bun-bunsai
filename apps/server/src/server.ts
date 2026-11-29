@@ -30,6 +30,19 @@ const headersToRecord = (headers: Headers): Record<string, string> => {
   return obj;
 };
 
+const dashboardScreens = [
+  "overview",
+  "log",
+  "resources",
+  "snapshots",
+  "settings",
+] as const;
+
+const dashboardPath = (url: URL): string =>
+  dashboardScreens.some((screen) => screen === url.pathname.split("/")[1])
+    ? `/__dashboard${url.pathname}${url.search}`
+    : "/__dashboard/";
+
 export function createBunsaiApp(options?: { gatewayPort?: number }) {
   const store = createStateStore();
   const log = createRequestLog();
@@ -217,7 +230,7 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
     const url = new URL(req.url);
     if (url.pathname.startsWith("/__bunsai/")) return managementFetch(req);
     if (isAwsRequest(req, url)) return gatewayFetch(req);
-    return Response.redirect(`${url.origin}/__dashboard/`, 302);
+    return Response.redirect(`${url.origin}${dashboardPath(url)}`, 302);
   };
 
   return { unifiedFetch, store, log };

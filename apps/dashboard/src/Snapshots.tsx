@@ -177,9 +177,13 @@ export function Snapshots({
                     <td className="mono">{fmtDateTime(snap.createdAt)}</td>
                     <td>
                       <div className="snap-svc-tags">
-                        {snap.services.map((svc) => (
-                          <ServiceTag key={svc} svc={svc} />
-                        ))}
+                        {snap.services.length === 0 ? (
+                          <span className="muted">No services</span>
+                        ) : (
+                          snap.services.map((svc) => (
+                            <ServiceTag key={svc} svc={svc} />
+                          ))
+                        )}
                       </div>
                     </td>
                     <td className="mono">{fmtSize(snap.sizeBytes)}</td>

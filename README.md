@@ -22,7 +22,7 @@
 
 A stateful AWS mock server built in [Bun](https://bun.sh). Think LocalStack, rebuilt from scratch as a zero-dependency Bun process.
 
-The name `bunsai` plays on `Bun` and *bonsai* (盆栽), cultivating a miniature collection of many AWS services inside a single local process.
+The name `bunsai` plays on `Bun` and _bonsai_ (盆栽), cultivating a miniature collection of many AWS services inside a single local process.
 
 `bunsai` reads the same service definitions the AWS SDK ships internally (botocore `service-2.json` / Smithy models) and drives all protocol encoding/decoding from that model data, so adding or extending a service is a matter of writing handlers — not hand-rolling wire formats.
 

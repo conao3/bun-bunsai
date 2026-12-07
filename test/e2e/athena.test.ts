@@ -13,7 +13,7 @@ import {
   StopQueryExecutionCommand,
 } from "@aws-sdk/client-athena";
 
-const { endpoint, requestHandler } = startApp();
+const { endpoint, requestHandler, gwFetch } = startApp();
 const region = "us-east-1";
 const credentials = { accessKeyId: "test", secretAccessKey: "test" } as const;
 
@@ -101,5 +101,23 @@ describe("athena e2e", () => {
     await expect(
       client.send(new DeleteWorkGroupCommand({ WorkGroup: "primary" })),
     ).rejects.toThrow();
+  });
+
+  test("accepts legacy awsJson 1.1 requests with X-Amz-Target", async () => {
+    const res = await gwFetch(endpoint, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-amz-json-1.1",
+        "x-amz-target": "AmazonAthena.GetWorkGroup",
+      },
+      body: JSON.stringify({ WorkGroup: "primary" }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/x-amz-json-1.1");
+    const body = (await res.json()) as {
+      WorkGroup?: { Name?: string; State?: string };
+    };
+    expect(body.WorkGroup?.Name).toBe("primary");
+    expect(body.WorkGroup?.State).toBe("ENABLED");
   });
 });

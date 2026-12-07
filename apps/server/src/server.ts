@@ -114,6 +114,13 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
       });
     }
 
+    const protocol =
+      service.resolveProtocol?.({
+        headers: req.headers,
+        target: route.target,
+        path: url.pathname,
+      }) ?? service.protocol;
+
     if (route.presignedExpired) {
       const error = {
         __awsError: true as const,
@@ -121,7 +128,7 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
         message: "Request has expired",
         statusCode: 403,
       };
-      const serialized = serializeError(service.protocol, error, { requestId });
+      const serialized = serializeError(protocol, error, { requestId });
       const expiredRespHeaders = {
         "content-type": serialized.contentType,
         "x-amzn-requestid": requestId,
@@ -134,7 +141,7 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
         latencyMs: performance.now() - start,
         account: route.account,
         region: route.region,
-        protocol: service.protocol,
+        protocol,
         method: req.method,
         path: url.pathname,
         requestBodyText: bodyTextForLog(bodyBytes),
@@ -160,13 +167,7 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
       }
     }
 
-    const parsed = buildParsedRequest(
-      req,
-      url,
-      bodyBytes,
-      route,
-      service.protocol,
-    );
+    const parsed = buildParsedRequest(req, url, bodyBytes, route, protocol);
     const result = await dispatch(service, parsed, store, requestId);
     if (
       result.service !== "cloudtrail" ||
@@ -198,7 +199,7 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
       latencyMs: performance.now() - start,
       account: route.account,
       region: route.region,
-      protocol: service.protocol,
+      protocol,
       method: req.method,
       path: url.pathname,
       requestBodyText: bodyTextForLog(bodyBytes),

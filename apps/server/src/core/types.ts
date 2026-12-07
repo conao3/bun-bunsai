@@ -188,6 +188,11 @@ export type LazyServiceModel = {
 export type ServiceDefinition = {
   name: string;
   protocol: Protocol;
+  resolveProtocol?: (route: {
+    headers: Headers;
+    target?: string;
+    path: string;
+  }) => Protocol;
   operations: Record<string, OperationHandler>;
   resolveOperation?: (req: ParsedRequest) => string | undefined;
   model?: ServiceModel | LazyServiceModel;

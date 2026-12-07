@@ -2,6 +2,7 @@ import { awsError } from "../core/framework.ts";
 import { lazyServiceModel } from "../core/shapes.ts";
 import type {
   OperationHandler,
+  ParsedRequest,
   ServiceContext,
   ServiceDefinition,
 } from "../core/types.ts";
@@ -1572,9 +1573,192 @@ const ListTagsForResource: OperationHandler = (input, ctx) => {
   return { Tags: tags };
 };
 
+const pathSegments = (path: string): string[] =>
+  path.split("/").filter((part) => part !== "");
+
+const restRoutes: ReadonlyArray<{
+  method: string;
+  segments: string[];
+  operation: string;
+}> = (
+  [
+    ["POST", "/batch-get-named-queries", "BatchGetNamedQuery"],
+    [
+      "POST",
+      "/workgroups/{WorkGroup}/batch-get-prepared-statements",
+      "BatchGetPreparedStatement",
+    ],
+    ["POST", "/batch-get-query-executions", "BatchGetQueryExecution"],
+    [
+      "POST",
+      "/capacity-reservations/{Name}/cancel",
+      "CancelCapacityReservation",
+    ],
+    ["POST", "/capacity-reservations", "CreateCapacityReservation"],
+    ["POST", "/data-catalogs", "CreateDataCatalog"],
+    ["POST", "/named-queries", "CreateNamedQuery"],
+    ["POST", "/workgroups/{WorkGroup}/notebooks", "CreateNotebook"],
+    [
+      "POST",
+      "/workgroups/{WorkGroup}/prepared-statements",
+      "CreatePreparedStatement",
+    ],
+    [
+      "POST",
+      "/sessions/{SessionId}/presigned-notebook-url",
+      "CreatePresignedNotebookUrl",
+    ],
+    ["POST", "/workgroups", "CreateWorkGroup"],
+    ["DELETE", "/capacity-reservations/{Name}", "DeleteCapacityReservation"],
+    ["DELETE", "/data-catalogs/{Name}", "DeleteDataCatalog"],
+    ["DELETE", "/named-queries/{NamedQueryId}", "DeleteNamedQuery"],
+    ["DELETE", "/notebooks/{NotebookId}", "DeleteNotebook"],
+    [
+      "DELETE",
+      "/workgroups/{WorkGroup}/prepared-statements/{StatementName}",
+      "DeletePreparedStatement",
+    ],
+    ["DELETE", "/workgroups/{WorkGroup}", "DeleteWorkGroup"],
+    ["GET", "/notebooks/{NotebookId}/export", "ExportNotebook"],
+    [
+      "GET",
+      "/calculations/{CalculationExecutionId}",
+      "GetCalculationExecution",
+    ],
+    [
+      "GET",
+      "/calculations/{CalculationExecutionId}/code",
+      "GetCalculationExecutionCode",
+    ],
+    [
+      "GET",
+      "/calculations/{CalculationExecutionId}/status",
+      "GetCalculationExecutionStatus",
+    ],
+    [
+      "GET",
+      "/capacity-reservations/{CapacityReservationName}/assignment-configuration",
+      "GetCapacityAssignmentConfiguration",
+    ],
+    ["GET", "/capacity-reservations/{Name}", "GetCapacityReservation"],
+    ["GET", "/data-catalogs/{Name}", "GetDataCatalog"],
+    [
+      "GET",
+      "/data-catalogs/{CatalogName}/databases/{DatabaseName}",
+      "GetDatabase",
+    ],
+    ["GET", "/named-queries/{NamedQueryId}", "GetNamedQuery"],
+    ["GET", "/notebooks/{NotebookId}/metadata", "GetNotebookMetadata"],
+    [
+      "GET",
+      "/workgroups/{WorkGroup}/prepared-statements/{StatementName}",
+      "GetPreparedStatement",
+    ],
+    ["GET", "/query-executions/{QueryExecutionId}", "GetQueryExecution"],
+    ["GET", "/query-executions/{QueryExecutionId}/results", "GetQueryResults"],
+    [
+      "GET",
+      "/query-executions/{QueryExecutionId}/runtime-statistics",
+      "GetQueryRuntimeStatistics",
+    ],
+    ["GET", "/resource-dashboard/{ResourceARN}", "GetResourceDashboard"],
+    ["GET", "/sessions/{SessionId}", "GetSession"],
+    ["GET", "/sessions/{SessionId}/endpoint", "GetSessionEndpoint"],
+    ["GET", "/sessions/{SessionId}/status", "GetSessionStatus"],
+    [
+      "GET",
+      "/data-catalogs/{CatalogName}/databases/{DatabaseName}/tables/{TableName}",
+      "GetTableMetadata",
+    ],
+    ["GET", "/workgroups/{WorkGroup}", "GetWorkGroup"],
+    ["POST", "/workgroups/{WorkGroup}/notebooks/import", "ImportNotebook"],
+    ["GET", "/application-dpu-sizes", "ListApplicationDPUSizes"],
+    ["GET", "/sessions/{SessionId}/calculations", "ListCalculationExecutions"],
+    ["GET", "/capacity-reservations", "ListCapacityReservations"],
+    ["GET", "/data-catalogs", "ListDataCatalogs"],
+    ["GET", "/data-catalogs/{CatalogName}/databases", "ListDatabases"],
+    ["GET", "/engine-versions", "ListEngineVersions"],
+    ["GET", "/sessions/{SessionId}/executors", "ListExecutors"],
+    ["GET", "/named-queries", "ListNamedQueries"],
+    ["POST", "/workgroups/{WorkGroup}/notebooks/list", "ListNotebookMetadata"],
+    ["GET", "/notebooks/{NotebookId}/sessions", "ListNotebookSessions"],
+    [
+      "GET",
+      "/workgroups/{WorkGroup}/prepared-statements",
+      "ListPreparedStatements",
+    ],
+    ["GET", "/query-executions", "ListQueryExecutions"],
+    ["GET", "/workgroups/{WorkGroup}/sessions", "ListSessions"],
+    [
+      "GET",
+      "/data-catalogs/{CatalogName}/databases/{DatabaseName}/tables",
+      "ListTableMetadata",
+    ],
+    ["GET", "/tags/{ResourceARN}", "ListTagsForResource"],
+    ["GET", "/workgroups", "ListWorkGroups"],
+    [
+      "PUT",
+      "/capacity-reservations/{CapacityReservationName}/assignment-configuration",
+      "PutCapacityAssignmentConfiguration",
+    ],
+    ["POST", "/sessions/{SessionId}/calculations", "StartCalculationExecution"],
+    ["POST", "/query-executions", "StartQueryExecution"],
+    ["POST", "/workgroups/{WorkGroup}/sessions", "StartSession"],
+    [
+      "POST",
+      "/calculations/{CalculationExecutionId}/stop",
+      "StopCalculationExecution",
+    ],
+    ["POST", "/query-executions/{QueryExecutionId}/stop", "StopQueryExecution"],
+    ["POST", "/tags/{ResourceARN}", "TagResource"],
+    ["POST", "/sessions/{SessionId}/terminate", "TerminateSession"],
+    ["DELETE", "/tags/{ResourceARN}", "UntagResource"],
+    ["PATCH", "/capacity-reservations/{Name}", "UpdateCapacityReservation"],
+    ["PATCH", "/data-catalogs/{Name}", "UpdateDataCatalog"],
+    ["PATCH", "/named-queries/{NamedQueryId}", "UpdateNamedQuery"],
+    ["PATCH", "/notebooks/{NotebookId}", "UpdateNotebook"],
+    ["PATCH", "/notebooks/{NotebookId}/metadata", "UpdateNotebookMetadata"],
+    [
+      "PATCH",
+      "/workgroups/{WorkGroup}/prepared-statements/{StatementName}",
+      "UpdatePreparedStatement",
+    ],
+    ["PATCH", "/workgroups/{WorkGroup}", "UpdateWorkGroup"],
+  ] as const
+).map(([method, pattern, operation]) => ({
+  method,
+  segments: pathSegments(pattern),
+  operation,
+}));
+
+const resolveAthenaOperation = (req: ParsedRequest): string | undefined => {
+  if (req.target !== undefined) {
+    const parts = req.target.split(".");
+    return parts[parts.length - 1];
+  }
+  const parts = pathSegments(req.path);
+  for (const route of restRoutes) {
+    if (route.method !== req.method || route.segments.length !== parts.length)
+      continue;
+    let matched = true;
+    for (let i = 0; i < route.segments.length; i += 1) {
+      const seg = route.segments[i];
+      if (!seg.startsWith("{") && seg !== parts[i]) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return route.operation;
+  }
+  return undefined;
+};
+
 const athena: ServiceDefinition = {
   name: "athena",
-  protocol: "json",
+  protocol: "rest-json",
+  resolveProtocol: (route) =>
+    route.target !== undefined ? "json" : "rest-json",
+  resolveOperation: resolveAthenaOperation,
   operations: {
     StartQueryExecution,
     GetQueryExecution,

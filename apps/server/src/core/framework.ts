@@ -101,13 +101,13 @@ export const dispatch = async (
   const fail = (error: AwsError, op: string): DispatchResult => {
     let serialized;
     if (model === undefined) {
-      serialized = serializeError(service.protocol, error, {
+      serialized = serializeError(req.protocol, error, {
         requestId,
         xmlRoot,
       });
     } else {
       const err = errorShapeFor(model, op, error.code);
-      serialized = serializeError(service.protocol, error, {
+      serialized = serializeError(req.protocol, error, {
         registry: model.registry,
         shape: err.shape,
         code: err.wireCode,
@@ -178,7 +178,7 @@ export const dispatch = async (
             requestUri: op?.http?.requestUri,
           });
     const invalid = validateInput(
-      service.protocol,
+      req.protocol,
       model?.registry,
       inputShape,
       input,
@@ -193,8 +193,8 @@ export const dispatch = async (
     const result = await handler(input, ctx, req);
     const serialized =
       model === undefined
-        ? serializeOutput(service.protocol, operation, result)
-        : serializeOutput(service.protocol, operation, result, {
+        ? serializeOutput(req.protocol, operation, result)
+        : serializeOutput(req.protocol, operation, result, {
             registry: model.registry,
             shape: resolveOutputShape(model, operation),
             resultWrapper: op?.output?.resultWrapper,

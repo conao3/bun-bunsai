@@ -76,7 +76,7 @@ Sorted by total modeled operations (descending). `impl/total` counts handler ent
 | route53                  | rest-xml  | 71/71   | 8         |
 | ses                      | query     | 71/71   | 1         |
 | transfer                 | json      | 71/71   | 1         |
-| athena                   | json      | 70/70   | 4         |
+| athena                   | rest-json | 70/70   | 4         |
 | autoscaling              | query     | 66/66   | 2         |
 | kendra                   | json      | 66/66   | 1         |
 | eks                      | rest-json | 64/64   | 5         |

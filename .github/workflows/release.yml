@@ -79,7 +79,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Build
         run: bun build apps/server/src/index.ts --target=bun --outdir="$RUNNER_TEMP/bunsai-build"
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org
@@ -187,7 +187,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: 1.4.4
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org

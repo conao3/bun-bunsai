@@ -375,24 +375,44 @@ type XmlNode = {
 
 const parseXmlRoot = (xml: string): XmlNode => {
   const stripped = xml
-    .replace(/<\?xml[^?]*\?>/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "")
+    .replace(
+      /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?xml[^?]*\?>/g,
+      (_match, cdata?: string) =>
+        cdata
+          ?.replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;") ?? "",
+    )
     .trim();
   const node = parseXmlNodes(stripped);
   return node[0] ?? { name: "", children: [], text: "", attrs: {} };
 };
 
+const xmlEntities: Record<string, string> = {
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  amp: "&",
+};
+
 const unescapeXml = (value: string): string =>
-  value
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&apos;", "'")
-    .replaceAll("&#xD;", "\r")
-    .replaceAll("&#13;", "\r")
-    .replaceAll("&#10;", "\n")
-    .replaceAll("&amp;", "&");
+  value.replaceAll(
+    /&(lt|gt|quot|apos|amp|#\d+|#x[\da-fA-F]+);/g,
+    (entity, name: string) => {
+      if (!name.startsWith("#")) return xmlEntities[name];
+      const hex = name.startsWith("#x");
+      const point = Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10);
+      const valid =
+        point === 9 ||
+        point === 10 ||
+        point === 13 ||
+        (point >= 0x20 && point <= 0xd7ff) ||
+        (point >= 0xe000 && point <= 0xfffd) ||
+        (point >= 0x10000 && point <= 0x10ffff);
+      return valid ? String.fromCodePoint(point) : entity;
+    },
+  );
 
 const parseXmlNodes = (xml: string): XmlNode[] => {
   const nodes: XmlNode[] = [];

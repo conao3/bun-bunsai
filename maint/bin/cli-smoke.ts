@@ -1,3 +1,7 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 const cliCheck = Bun.spawnSync(["aws", "--version"], {
   stdout: "pipe",
   stderr: "pipe",
@@ -13,7 +17,7 @@ const tmpServer = Bun.serve({ port: 0, fetch: () => new Response("ok") });
 const port = tmpServer.port;
 await tmpServer.stop();
 
-const serverProc = Bun.spawn(["bun", "apps/server/src/index.ts"], {
+const serverProc = Bun.spawn(["bun", "apps/server/src/cli.ts"], {
   env: {
     ...process.env,
     BUNSAI_PORT: String(port),
@@ -59,6 +63,7 @@ function awsCli(args: string[]): string {
 }
 
 let exitCode = 0;
+let tempDir: string | undefined;
 
 try {
   await waitReady(port);
@@ -71,7 +76,10 @@ try {
   console.log("✓ sts get-caller-identity");
 
   awsCli(["s3api", "create-bucket", "--bucket", "cli-smoke-bucket"]);
-  await Bun.write("/tmp/cli-smoke-payload.txt", "hello-cli");
+  tempDir = await mkdtemp(join(tmpdir(), "bunsai-cli-smoke-"));
+  const payload = join(tempDir, "payload.txt");
+  const output = join(tempDir, "output.txt");
+  await Bun.write(payload, "hello-cli");
   awsCli([
     "s3api",
     "put-object",
@@ -80,7 +88,7 @@ try {
     "--key",
     "greeting.txt",
     "--body",
-    "/tmp/cli-smoke-payload.txt",
+    payload,
   ]);
   awsCli([
     "s3api",
@@ -89,9 +97,9 @@ try {
     "cli-smoke-bucket",
     "--key",
     "greeting.txt",
-    "/tmp/cli-smoke-out.txt",
+    output,
   ]);
-  const body = await Bun.file("/tmp/cli-smoke-out.txt").text();
+  const body = await Bun.file(output).text();
   if (body !== "hello-cli") throw new Error(`s3 body mismatch: ${body}`);
   console.log("✓ s3api create-bucket / put-object / get-object");
 
@@ -154,6 +162,8 @@ try {
 } finally {
   serverProc.kill();
   await serverProc.exited;
+  if (tempDir !== undefined)
+    await rm(tempDir, { recursive: true, force: true });
 }
 
 process.exit(exitCode);

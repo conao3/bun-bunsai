@@ -144,6 +144,66 @@ const getCurrentObject = (
   return latest.isDeleteMarker ? undefined : latest;
 };
 
+const listObjectPage = (
+  bucket: S3Bucket,
+  prefix: string,
+  delimiter: string,
+  after: string,
+  maxKeys: number,
+): {
+  contents: S3Object[];
+  commonPrefixes: string[];
+  keyCount: number;
+  next?: string;
+} => {
+  if (maxKeys === 0) return { contents: [], commonPrefixes: [], keyCount: 0 };
+
+  // Page the visible entries, not the objects hidden within a rolled-up prefix.
+  const entries = new Map<string, S3Object | undefined>();
+  for (const versions of Object.values(bucket.objects)) {
+    const object = getCurrentObject(versions);
+    if (object === undefined || !object.key.startsWith(prefix)) continue;
+    const boundary =
+      delimiter === "" ? -1 : object.key.indexOf(delimiter, prefix.length);
+    if (boundary === -1) {
+      entries.set(object.key, object);
+    } else {
+      entries.set(object.key.slice(0, boundary + delimiter.length), undefined);
+    }
+  }
+
+  // S3 lists in UTF-8 byte order rather than JavaScript's UTF-16 order.
+  const cursor = Buffer.from(after);
+  const ordered = Array.from(entries, ([key, object]) => ({
+    key,
+    object,
+    bytes: Buffer.from(key),
+  }))
+    .filter((entry) => Buffer.compare(entry.bytes, cursor) > 0)
+    .sort((a, b) => Buffer.compare(a.bytes, b.bytes));
+  const contents: S3Object[] = [];
+  const commonPrefixes: string[] = [];
+  const page = ordered.slice(0, maxKeys);
+  for (const { key, object } of page) {
+    if (object === undefined) commonPrefixes.push(key);
+    else contents.push(object);
+  }
+  return {
+    contents,
+    commonPrefixes,
+    keyCount: page.length,
+    next: ordered.length > page.length ? page.at(-1)?.key : undefined,
+  };
+};
+
+const encodeListingValue = (value: string): string =>
+  encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase(),
+  );
+
+const listingOwner = { ID: "bunsai", DisplayName: "bunsai" };
+
 const versionIndexFor = (versions: S3Object[], versionId: unknown): number => {
   if (typeof versionId !== "string" || versionId === "") {
     return versions.length > 0 ? 0 : -1;
@@ -679,7 +739,7 @@ const s3: ServiceDefinition = {
     ListBuckets: (_input, ctx) => {
       const buckets = ctx.store.list<S3Bucket>();
       return {
-        Owner: { ID: "bunsai", DisplayName: "bunsai" },
+        Owner: listingOwner,
         Buckets: buckets.map((b) => ({
           Name: b.value.name,
           CreationDate: b.value.creationDate,
@@ -1005,75 +1065,58 @@ const s3: ServiceDefinition = {
       const delimiter =
         typeof input["Delimiter"] === "string" ? input["Delimiter"] : "";
       const startAfter =
-        typeof input["StartAfter"] === "string" ? input["StartAfter"] : "";
-      const continuationToken =
+        typeof input["StartAfter"] === "string"
+          ? input["StartAfter"]
+          : undefined;
+      const token =
         typeof input["ContinuationToken"] === "string"
-          ? Buffer.from(input["ContinuationToken"], "base64").toString("utf8")
-          : "";
-      const after = continuationToken !== "" ? continuationToken : startAfter;
+          ? input["ContinuationToken"]
+          : undefined;
+      const after = token
+        ? Buffer.from(token, "base64").toString("utf8")
+        : (startAfter ?? "");
       const maxKeys =
         typeof input["MaxKeys"] === "number" && input["MaxKeys"] >= 0
           ? Math.min(input["MaxKeys"], 1000)
           : 1000;
-      const candidates = Object.values(target.objects)
-        .map((vs) => getCurrentObject(vs))
-        .filter((o): o is S3Object => o !== undefined)
-        .filter((o) => o.key.startsWith(prefix))
-        .filter((o) => o.key > after)
-        .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-      const contents: S3Object[] = [];
-      const commonPrefixes: string[] = [];
-      const seenPrefixes = new Set<string>();
-      let isTruncated = false;
-      let nextToken: string | undefined;
-      for (const object of candidates) {
-        const rest = object.key.slice(prefix.length);
-        const boundary = delimiter === "" ? -1 : rest.indexOf(delimiter);
-        const group =
-          boundary === -1
-            ? undefined
-            : prefix + rest.slice(0, boundary + delimiter.length);
-        if (group !== undefined && seenPrefixes.has(group)) continue;
-        if (contents.length + commonPrefixes.length >= maxKeys) {
-          isTruncated = maxKeys > 0;
-          break;
-        }
-        if (group !== undefined) {
-          seenPrefixes.add(group);
-          commonPrefixes.push(group);
-          nextToken =
-            group.slice(0, -1) +
-            String.fromCodePoint(
-              (group.codePointAt(group.length - 1) ?? 0) + 1,
-            );
-        } else {
-          contents.push(object);
-          nextToken = object.key;
-        }
-      }
+      const { contents, commonPrefixes, keyCount, next } = listObjectPage(
+        target,
+        prefix,
+        delimiter,
+        after,
+        maxKeys,
+      );
+      const encode = input["EncodingType"] === "url";
+      const format = (value: string): string =>
+        encode ? encodeListingValue(value) : value;
       return {
         Name: bucket,
-        Prefix: prefix,
-        ...(delimiter === "" ? {} : { Delimiter: delimiter }),
+        Prefix: format(prefix),
+        ...(delimiter === "" ? {} : { Delimiter: format(delimiter) }),
+        ...(encode ? { EncodingType: "url" } : {}),
         MaxKeys: maxKeys,
-        KeyCount: contents.length + commonPrefixes.length,
-        IsTruncated: isTruncated,
-        ...(startAfter === "" ? {} : { StartAfter: startAfter }),
+        KeyCount: keyCount,
+        IsTruncated: next !== undefined,
+        ...(startAfter === undefined ? {} : { StartAfter: format(startAfter) }),
+        ...(token === undefined ? {} : { ContinuationToken: token }),
         Contents: contents.map((o) => ({
-          Key: o.key,
+          Key: format(o.key),
           LastModified: o.lastModified,
           ETag: o.etag,
           Size: o.size,
           StorageClass: o.storageClass,
+          ...(input["FetchOwner"] === true ? { Owner: listingOwner } : {}),
         })),
         ...(commonPrefixes.length === 0
           ? {}
-          : { CommonPrefixes: commonPrefixes.map((p) => ({ Prefix: p })) }),
-        ...(isTruncated && nextToken !== undefined
-          ? {
-              NextContinuationToken: Buffer.from(nextToken).toString("base64"),
-            }
-          : {}),
+          : {
+              CommonPrefixes: commonPrefixes.map((p) => ({
+                Prefix: format(p),
+              })),
+            }),
+        ...(next === undefined
+          ? {}
+          : { NextContinuationToken: Buffer.from(next).toString("base64") }),
       };
     },
     DeleteObject: async (input, ctx, req) => {
@@ -1274,54 +1317,23 @@ const s3: ServiceDefinition = {
       const delimiter = req.query.get("delimiter") ?? "";
       const maxKeysRaw = Number(req.query.get("max-keys") ?? "1000");
       const maxKeys = Number.isFinite(maxKeysRaw)
-        ? Math.min(Math.max(0, maxKeysRaw), 1000)
+        ? Math.min(Math.max(0, Math.trunc(maxKeysRaw)), 1000)
         : 1000;
-      const candidates = Object.values(target.objects)
-        .map((vs) => getCurrentObject(vs))
-        .filter((o): o is S3Object => o !== undefined)
-        .filter((o) => o.key.startsWith(prefix))
-        .filter((o) => o.key > marker)
-        .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-      const contents: S3Object[] = [];
-      const commonPrefixes: string[] = [];
-      const seenPrefixes = new Set<string>();
-      let isTruncated = false;
-      let nextMarker: string | undefined;
-      for (const object of candidates) {
-        const rest = object.key.slice(prefix.length);
-        const boundary = delimiter === "" ? -1 : rest.indexOf(delimiter);
-        const group =
-          boundary === -1
-            ? undefined
-            : prefix + rest.slice(0, boundary + delimiter.length);
-        if (group !== undefined && seenPrefixes.has(group)) continue;
-        if (contents.length + commonPrefixes.length >= maxKeys) {
-          isTruncated = maxKeys > 0;
-          break;
-        }
-        if (group !== undefined) {
-          seenPrefixes.add(group);
-          commonPrefixes.push(group);
-          nextMarker =
-            group.slice(0, -1) +
-            String.fromCodePoint(
-              (group.codePointAt(group.length - 1) ?? 0) + 1,
-            );
-        } else {
-          contents.push(object);
-          nextMarker = object.key;
-        }
-      }
+      const { contents, commonPrefixes, next } = listObjectPage(
+        target,
+        prefix,
+        delimiter,
+        marker,
+        maxKeys,
+      );
       return {
         Name: bucket,
         Prefix: prefix,
         Marker: marker,
         MaxKeys: maxKeys,
-        IsTruncated: isTruncated,
+        IsTruncated: next !== undefined,
         ...(delimiter !== "" ? { Delimiter: delimiter } : {}),
-        ...(isTruncated && nextMarker !== undefined
-          ? { NextMarker: nextMarker }
-          : {}),
+        ...(next === undefined ? {} : { NextMarker: next }),
         Contents: contents.map((o) => ({
           Key: o.key,
           LastModified: o.lastModified,

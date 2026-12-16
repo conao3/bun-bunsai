@@ -222,6 +222,12 @@ curl -X POST http://localhost:4566/__bunsai/snapshots/<id>/restore
 - **No event-stream APIs** — streaming operations such as `Kinesis SubscribeToShard` are not supported.
 - **Service fidelity varies** — some services are partial stubs; see [STATUS.md](./STATUS.md) for per-service and per-operation coverage.
 
+S3 object listings use UTF-8 key order. A rolled-up common prefix counts as one
+result when paging with a delimiter. In `ListObjectsV2`, set `EncodingType: "url"`
+to percent-encode keys, prefixes, the delimiter and `StartAfter` in the response,
+or `FetchOwner: true` to include the emulated owner for each object. Pass
+`NextContinuationToken` back unchanged as `ContinuationToken` on the next page.
+
 ## How it works
 
 The server resolves every request through a single, model-driven pipeline:

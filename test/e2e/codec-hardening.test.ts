@@ -8,6 +8,12 @@ import {
   SQSClient,
 } from "@aws-sdk/client-sqs";
 import { CreateRouteServerCommand, EC2Client } from "@aws-sdk/client-ec2";
+import {
+  CreateBucketCommand,
+  GetObjectTaggingCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 
 const { endpoint, requestHandler } = startApp();
 const region = "us-east-1";
@@ -77,4 +83,35 @@ describe("codec hardening: empty required string and long precision", () => {
     expect(res.RouteServer?.AmazonSideAsn).toBe(64512);
     expect(res.RouteServer?.RouteServerId).toBeDefined();
   });
+});
+
+test("REST XML keeps CDATA literal and decodes numeric references once", async () => {
+  const { endpoint, requestHandler, uiFetch } = startApp();
+  const s3 = new S3Client({
+    endpoint,
+    region,
+    credentials,
+    requestHandler,
+    forcePathStyle: true,
+  });
+  const Bucket = "bunsai-xml-text";
+  const Key = "fixture";
+  await s3.send(new CreateBucketCommand({ Bucket }));
+  await s3.send(new PutObjectCommand({ Bucket, Key, Body: "fixture" }));
+
+  const tagged = await uiFetch("/bunsai-xml-text/fixture?tagging", {
+    method: "PUT",
+    headers: {
+      "content-type": "application/xml",
+      authorization:
+        "AWS4-HMAC-SHA256 Credential=test/20260101/us-east-1/s3/aws4_request",
+    },
+    body: "<Tagging><TagSet><Tag><Key>sample</Key><Value><![CDATA[<literal> &amp; <!-- text -->]]> &#x1F600; &#65; &amp;#65;</Value></Tag></TagSet></Tagging>",
+  });
+  expect(tagged.status).toBe(200);
+
+  const result = await s3.send(new GetObjectTaggingCommand({ Bucket, Key }));
+  expect(result.TagSet).toEqual([
+    { Key: "sample", Value: "<literal> &amp; <!-- text --> 😀 A &#65;" },
+  ]);
 });

@@ -233,7 +233,7 @@ test("multipart part boundaries", async () => {
   expect(parts.Parts?.length).toBe(1);
   expect(parts.Parts?.[0]?.ETag).toBe(replaced.ETag);
 
-  expect(
+  await expect(
     client.send(
       new CompleteMultipartUploadCommand({
         Bucket,
@@ -247,7 +247,7 @@ test("multipart part boundaries", async () => {
   await client.send(
     new AbortMultipartUploadCommand({ Bucket, Key: "big", UploadId }),
   );
-  expect(
+  await expect(
     client.send(new ListPartsCommand({ Bucket, Key: "big", UploadId })),
   ).rejects.toMatchObject({ name: "NoSuchUpload" });
 });

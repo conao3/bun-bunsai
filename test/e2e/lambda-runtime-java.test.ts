@@ -73,7 +73,7 @@ beforeAll(async () => {
     return;
   }
   zipBytes = new Uint8Array(readFileSync(join(dir, "fn.zip")));
-});
+}, 60_000);
 
 test("Java handler invokes end-to-end (skipped if host runtime missing)", async () => {
   if (!probeOk || zipBytes === undefined) return;
@@ -83,6 +83,8 @@ test("Java handler invokes end-to-end (skipped if host runtime missing)", async 
       Runtime: "java21",
       Role: "arn:aws:iam::000000000000:role/r",
       Handler: "example.Handler::handleRequest",
+      // The JVM compiles Harness.java on startup as part of the invocation.
+      Timeout: 60,
       Code: { ZipFile: zipBytes },
     }),
   );
@@ -94,7 +96,9 @@ test("Java handler invokes end-to-end (skipped if host runtime missing)", async 
     }),
   );
   const payloadText = new TextDecoder().decode(inv.Payload);
+  expect(inv.StatusCode).toBe(200);
+  expect(inv.FunctionError, payloadText).toBeUndefined();
   const payload = JSON.parse(payloadText);
   expect(payload.statusCode).toBe(200);
   expect(payload.ok).toBe(true);
-});
+}, 90_000);

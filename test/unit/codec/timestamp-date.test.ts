@@ -25,3 +25,12 @@ test("epochSecondsToTimestamp produces a believable ISO8601 year for Date", () =
   expect(year).toBeGreaterThanOrEqual(2020);
   expect(year).toBeLessThan(3000);
 });
+
+test("epochSecondsToTimestamp rounds to milliseconds and carries over", () => {
+  expect(epochSecondsToTimestamp(1.9996, "iso8601")).toBe(
+    "1970-01-01T00:00:02Z",
+  );
+  expect(epochSecondsToTimestamp(1.123, "iso8601")).toBe(
+    "1970-01-01T00:00:01.123Z",
+  );
+});

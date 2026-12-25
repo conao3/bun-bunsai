@@ -1,36 +1,26 @@
 #!/usr/bin/env bun
-const args = Bun.argv.slice(2);
+import { parseCliArgs, usage } from "./cli-args.ts";
 
-const usage = `bunsai - local AWS emulator
+const command = parseCliArgs(Bun.argv.slice(2));
 
-Usage: bunsai [options]
-
-Options:
-  --port <n>     listen port for AWS gateway + dashboard (default 4566, env BUNSAI_PORT)
-  --version      print version and exit
-  --help         show this help
-`;
-
-const readFlag = (name: string): string | undefined => {
-  const idx = args.indexOf(name);
-  if (idx === -1) return undefined;
-  return args[idx + 1];
-};
-
-if (args.includes("--help") || args.includes("-h")) {
+if (command.kind === "help") {
   console.log(usage);
   process.exit(0);
 }
 
-if (args.includes("--version") || args.includes("-v")) {
+if (command.kind === "version") {
   const pkg = (await import("../package.json")) as { version?: string };
   console.log(pkg.version ?? "unknown");
   process.exit(0);
 }
 
-const port = readFlag("--port");
-if (port !== undefined) Bun.env.BUNSAI_PORT = port;
+if (command.kind === "error") {
+  console.error(`error: ${command.message}\n\n${usage}`);
+  process.exit(2);
+}
+
+if (command.port !== undefined) Bun.env.BUNSAI_PORT = command.port;
+if (command.host !== undefined) Bun.env.BUNSAI_HOST = command.host;
 if (Bun.env.NODE_ENV === undefined) Bun.env.NODE_ENV = "production";
 
 await import("./index.ts");
-export {};

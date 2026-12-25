@@ -2,7 +2,11 @@ import { dispatch } from "./core/framework.ts";
 import { serializeError } from "./core/protocol.ts";
 import { isAwsRequest } from "./core/is-aws-request.ts";
 import { createRequestLog, recordLog } from "./core/log.ts";
-import { buildParsedRequest, routeRequest } from "./core/router.ts";
+import {
+  buildParsedRequest,
+  isUnsignedStsRequest,
+  routeRequest,
+} from "./core/router.ts";
 import { createStateStore } from "./core/state.ts";
 import { recordManagementEvent } from "./services/cloudtrail.ts";
 import type { Protocol } from "./core/types.ts";
@@ -43,7 +47,9 @@ const dashboardPath = (url: URL): string =>
     ? `/__dashboard${url.pathname}${url.search}`
     : "/__dashboard/";
 
-export function createBunsaiApp(options?: { gatewayPort?: number }) {
+export function createBunsaiApp(options?: {
+  gatewayPort?: number | (() => number);
+}) {
   const store = createStateStore();
   const log = createRequestLog();
   const snapshots = createSnapshotRegistry();
@@ -69,6 +75,8 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
       if (executeApiResp !== undefined) return executeApiResp;
     }
     const bodyBytes = new Uint8Array(await req.arrayBuffer());
+    if (route.service !== "sts" && isUnsignedStsRequest(req, url, bodyBytes))
+      route.service = "sts";
     const service =
       route.service === undefined
         ? undefined
@@ -222,7 +230,8 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
       snapshots,
       startedAt,
       version,
-      gatewayPort,
+      gatewayPort:
+        typeof gatewayPort === "function" ? gatewayPort() : gatewayPort,
     });
     return managed ?? new Response("not found", { status: 404 });
   };
@@ -239,22 +248,31 @@ export function createBunsaiApp(options?: { gatewayPort?: number }) {
 
 export function createBunsaiServers(options: {
   port: number;
+  hostname?: string;
   dashboard?: import("bun").HTMLBundle;
   hmr?: boolean;
 }) {
-  const app = createBunsaiApp({ gatewayPort: options.port });
+  const app = createBunsaiApp({
+    gatewayPort: () => server.port ?? options.port,
+  });
   const development = options.hmr ? { hmr: true } : false;
 
-  const server =
+  const server: Bun.Server<undefined> =
     options.dashboard === undefined
       ? Bun.serve({
           port: options.port,
+          ...(options.hostname !== undefined
+            ? { hostname: options.hostname }
+            : {}),
           idleTimeout: 0,
           development,
           fetch: app.unifiedFetch,
         })
       : Bun.serve({
           port: options.port,
+          ...(options.hostname !== undefined
+            ? { hostname: options.hostname }
+            : {}),
           idleTimeout: 0,
           development,
           routes: { "/__dashboard/*": options.dashboard },

@@ -24,13 +24,13 @@ A stateful AWS mock server built in [Bun](https://bun.sh). Think LocalStack, reb
 
 The name `bunsai` plays on `Bun` and _bonsai_ (盆栽), cultivating a miniature collection of many AWS services inside a single local process.
 
-`bunsai` reads the same service definitions the AWS SDK ships internally (botocore `service-2.json` / Smithy models) and drives all protocol encoding/decoding from that model data, so adding or extending a service is a matter of writing handlers — not hand-rolling wire formats.
+`bunsai` reads the same service definitions the AWS SDK ships internally (botocore `service-2.json` / Smithy models) and drives all protocol encoding/decoding from that model data, so adding or extending a service is a matter of writing handlers, not hand-rolling wire formats.
 
-> **Status:** **146 AWS services** across all 5 AWS wire protocols. **144 of 146 services at 100% modeled-operation coverage** — 150+ parity fixtures verified against real AWS and 3 validation layers (e2e / conformance / parity). See [STATUS.md](./STATUS.md) for the live coverage table.
+> **Status:** **146 AWS services** across all 5 AWS wire protocols. **144 of 146 services at 100% modeled-operation coverage**, with 150+ parity fixtures verified against real AWS and 3 validation layers (e2e / conformance / parity). See [STATUS.md](./STATUS.md) for the live coverage table.
 
 ## Quick Start
 
-### Option A — Single binary (GitHub Releases)
+### Option A: Single binary (GitHub Releases)
 
 Download the pre-built binary for your platform from the [Releases](https://github.com/conao3/bun-bunsai/releases) page, then:
 
@@ -62,13 +62,13 @@ Every call shows up in the dashboard at `http://localhost:4566/`:
 
 _Screenshots in this README show demo data in the dark theme._
 
-### Option B — bunx (no install)
+### Option B: bunx (no install)
 
 ```sh
 bunx @conao3/bunsai
 ```
 
-### Option C — From source
+### Option C: From source
 
 ```sh
 bun install
@@ -83,20 +83,23 @@ bunsai listens on a single port. The same origin serves the AWS gateway, the man
 
 Visiting `http://localhost:4566/` in a browser redirects to `/__dashboard/`. Any request carrying SigV4 / `X-Amz-Target` / a presigned URL is dispatched to the AWS gateway regardless of path.
 
-Override the default port with an environment variable:
+Override the listen address with an environment variable or a CLI option:
 
-| Variable      | Default | Description |
-| ------------- | ------- | ----------- |
-| `BUNSAI_PORT` | `4566`  | Listen port |
+| Variable      | CLI option | Default        | Description                         |
+| ------------- | ---------- | -------------- | ----------------------------------- |
+| `BUNSAI_PORT` | `--port`   | `4566`         | Listen port (`0` picks a free port) |
+| `BUNSAI_HOST` | `--host`   | all interfaces | Listen hostname or address          |
+
+The CLI options apply to `bunx @conao3/bunsai` and `bun apps/server/src/cli.ts`; the single binary reads the environment variables. bunsai has no access control and runs Lambda code with its own privileges, so set `BUNSAI_HOST=127.0.0.1` when other machines can reach the host.
 
 ## Performance
 
 Startup time and memory footprint measured on a Linux x64 host (3 runs, median; metric: time-to-first-STS-response).
 
-| Implementation                         | Startup (median) | RSS     |
-| -------------------------------------- | ---------------- | ------- |
-| bunsai — single binary (linux-x64)     | ~0.7–1.4 s       | ~237 MB |
-| LocalStack 3.8.1 — `docker run` (cold) | ~3.88 s          | ~404 MB |
+| Implementation                        | Startup (median) | RSS     |
+| ------------------------------------- | ---------------- | ------- |
+| bunsai, single binary (linux-x64)     | ~0.7–1.4 s       | ~237 MB |
+| LocalStack 3.8.1, `docker run` (cold) | ~3.88 s          | ~404 MB |
 
 Reproduce with:
 
@@ -108,7 +111,7 @@ bun maint/bin/bench-startup.ts [<bin-path>] [<localstack-image>]
 
 ## Pointing Clients at bunsai
 
-bunsai does not validate credentials — any key/secret pair will work.
+bunsai does not validate credentials: any key/secret pair will work.
 
 ### AWS CLI
 
@@ -183,11 +186,11 @@ _Overview and Resource Browser with demo data in the dark theme._
 
 Open `http://localhost:4566/` in a browser (you will be redirected to `/__dashboard/`) to access the management dashboard:
 
-- **Overview** — per-service call counts, protocol, and status at a glance.
-- **Request Log** — live stream of every AWS API call with request/response detail.
-- **Resource Browser** — inspect stored resources for any registered service.
-- **Snapshots** — save, restore, and delete named state snapshots.
-- **Settings** — runtime configuration.
+- **Overview**: per-service call counts, protocol, and status at a glance.
+- **Request Log**: live stream of every AWS API call with request/response detail.
+- **Resource Browser**: inspect stored resources for any registered service.
+- **Snapshots**: save, restore, and delete named state snapshots.
+- **Settings**: runtime configuration.
 
 ## State Snapshots
 
@@ -214,13 +217,13 @@ curl -X POST http://localhost:4566/__bunsai/snapshots/<id>/restore
 
 ## Scope / Limitations
 
-- **In-memory state** — all resources live in process memory; state does not persist across process restarts. Use [snapshots](#state-snapshots) to checkpoint and restore state across runs.
-- **Lambda — host-spawn execution** — bunsai runs Lambda functions by spawning the host language runtime via `Bun.spawn`. `nodejs*` is executed by the in-process Bun for low latency; `python*`, `ruby*`, `java*`, `dotnet*`, `provided.al*` and `go1.x` invoke the matching host interpreter (`python3` / `ruby` / `java` / `dotnet`, or the zip's `bootstrap` binary for `provided.al*`). If the required host runtime is not installed, the handler invocation returns `Runtime.NotReady`. Override the interpreter path with `BUNSAI_LAMBDA_PYTHON` / `BUNSAI_LAMBDA_RUBY` / `BUNSAI_LAMBDA_JAVA` / `BUNSAI_LAMBDA_DOTNET`. Memory / CPU limits, VPC config and per-invocation cold-start isolation are not enforced; the spawned process runs with bunsai's host privileges.
-- **SigV4 not validated** — request signatures are accepted unconditionally; any key/secret pair works.
-- **IAM not enforced** — any credential pair (including `test`/`test`) is accepted; policies are ignored.
-- **No `rpcv2Cbor` protocol** — AWS is rolling out a new binary protocol that bunsai does not yet support.
-- **No event-stream APIs** — streaming operations such as `Kinesis SubscribeToShard` are not supported.
-- **Service fidelity varies** — some services are partial stubs; see [STATUS.md](./STATUS.md) for per-service and per-operation coverage.
+- **In-memory state**: all resources live in process memory; state does not persist across process restarts. Use [snapshots](#state-snapshots) to checkpoint and restore state across runs.
+- **Lambda host-spawn execution**: bunsai runs Lambda functions by spawning the host language runtime via `Bun.spawn`. `nodejs*` runs in a child process of the same Bun executable that runs bunsai, so the single binary needs no separate Bun installation; `python*`, `ruby*`, `java*`, `dotnet*`, `provided.al*` and `go1.x` invoke the matching host interpreter (`python3` / `ruby` / `java` / `dotnet`, or the zip's `bootstrap` binary for `provided.al*`). If the required host runtime is not installed, the handler invocation returns `Runtime.NotReady`. Override the interpreter path with `BUNSAI_LAMBDA_PYTHON` / `BUNSAI_LAMBDA_RUBY` / `BUNSAI_LAMBDA_JAVA` / `BUNSAI_LAMBDA_DOTNET`. Memory / CPU limits, VPC config and per-invocation cold-start isolation are not enforced; the spawned process runs with bunsai's host privileges.
+- **SigV4 not validated**: request signatures are accepted unconditionally; any key/secret pair works.
+- **IAM not enforced**: any credential pair (including `test`/`test`) is accepted; policies are ignored.
+- **No `rpcv2Cbor` protocol**: AWS is rolling out a new binary protocol that bunsai does not yet support.
+- **No event-stream APIs**: streaming operations such as `Kinesis SubscribeToShard` are not supported.
+- **Service fidelity varies**: some services are partial stubs; see [STATUS.md](./STATUS.md) for per-service and per-operation coverage.
 
 S3 object listings use UTF-8 key order. A rolled-up common prefix counts as one
 result when paging with a delimiter. In `ListObjectsV2`, set `EncodingType: "url"`
@@ -270,15 +273,16 @@ Handlers receive the parsed input, a `(account, region, service)`-scoped `ctx.st
 
 Bun workspaces monorepo:
 
-- **`apps/server`** — the emulator backend. Zero runtime dependencies.
-  - `src/core/` — router, framework, shapes, codec, state, log.
-  - `src/services/` — one file per AWS service, registered in `services/index.ts`.
-- **`apps/dashboard`** — React 19 management UI, bundled into the server and served alongside the AWS gateway on `BUNSAI_PORT`.
+- **`apps/server`**: the emulator backend. Zero runtime dependencies.
+  - `src/core/`: router, framework, shapes, codec, state, log.
+  - `src/services/`: one file per AWS service, registered in `services/index.ts`.
+- **`apps/dashboard`**: React 19 management UI, bundled into the server and served alongside the AWS gateway on `BUNSAI_PORT`.
 
 ### Management API
 
 | Endpoint                             | Method   | Description                                                       |
 | ------------------------------------ | -------- | ----------------------------------------------------------------- |
+| `/__bunsai/meta`                     | `GET`    | uptime, version and listen port                                   |
 | `/__bunsai/services`                 | `GET`    | registered services with protocol, status, resource & call counts |
 | `/__bunsai/resources?service=<name>` | `GET`    | stored resources for a service                                    |
 | `/__bunsai/logs`                     | `GET`    | recent request log entries                                        |
@@ -292,15 +296,15 @@ Bun workspaces monorepo:
 
 | Protocol         | Services |
 | ---------------- | -------- |
-| `json` (awsJson) | 57       |
-| `rest-json`      | 42       |
-| `query`          | 10       |
-| `rest-xml`       | 3        |
+| `json` (awsJson) | 74       |
+| `rest-json`      | 56       |
+| `query`          | 11       |
+| `rest-xml`       | 4        |
 | `ec2`            | 1        |
 
 ## Development
 
-Four gates — all must pass before submitting a PR:
+Four gates, all of which must pass before submitting a PR:
 
 ```sh
 bun test         # e2e round-trips + botocore conformance suite
@@ -311,9 +315,9 @@ bun run build    # production server build
 
 Three test layers (see [`STATUS.md`](./STATUS.md)):
 
-- **L0 / e2e** — real `@aws-sdk/v3` clients drive the `bunsai` gateway handler in-process (no HTTP, via a custom `requestHandler`) and assert full round-trips (`test/e2e/`).
-- **L1 / conformance** — botocore protocol test suite (`test/conformance/`) drives the codec in-process.
-- **L2 / parity** — 150+ recorded real-AWS responses replayed against the mock to verify behavioral fidelity (`test/parity/`).
+- **L0 / e2e**: real `@aws-sdk/v3` clients drive the `bunsai` gateway handler in-process (no HTTP, via a custom `requestHandler`) and assert full round-trips (`test/e2e/`).
+- **L1 / conformance**: botocore protocol test suite (`test/conformance/`) drives the codec in-process.
+- **L2 / parity**: 150+ recorded real-AWS responses replayed against the mock to verify behavioral fidelity (`test/parity/`).
 
 Coverage and gap tools:
 

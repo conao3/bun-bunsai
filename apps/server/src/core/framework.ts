@@ -1,3 +1,4 @@
+import { awsError } from "./errors.ts";
 import { parseInput, serializeError, serializeOutput } from "./protocol.ts";
 import { validateInput } from "./codec/validate.ts";
 import { scopedStore } from "./state.ts";
@@ -18,18 +19,7 @@ import type {
   StructureShape,
 } from "./types.ts";
 
-export const awsError = (
-  code: string,
-  message: string,
-  statusCode = 400,
-  data?: Record<string, unknown>,
-): AwsError => ({
-  __awsError: true,
-  code,
-  message,
-  statusCode,
-  ...(data !== undefined ? { data } : {}),
-});
+export { awsError };
 
 const isAwsError = (value: unknown): value is AwsError =>
   typeof value === "object" &&
@@ -95,7 +85,6 @@ export const dispatch = async (
   store: StateStore,
   requestId?: string,
 ): Promise<DispatchResult> => {
-  const operation = resolveOperationName(service, req);
   const model = await resolveModel(service.model);
   const xmlRoot = service.xmlErrorRoot;
   const fail = (error: AwsError, op: string): DispatchResult => {
@@ -129,6 +118,23 @@ export const dispatch = async (
     };
   };
 
+  const failFrom = (caught: unknown, op: string): DispatchResult => {
+    if (isAwsError(caught)) return fail(caught, op);
+    if (caught instanceof URIError)
+      return fail(
+        awsError("InvalidURI", "Couldn't parse the specified URI."),
+        op,
+      );
+    const message = caught instanceof Error ? caught.message : String(caught);
+    return fail(awsError("InternalFailure", message, 500), op);
+  };
+
+  let operation: string | undefined;
+  try {
+    operation = resolveOperationName(service, req);
+  } catch (caught) {
+    return failFrom(caught, "Unknown");
+  }
   if (operation === undefined) {
     return fail(
       awsError("InvalidAction", "Unable to resolve operation", 400),
@@ -136,7 +142,9 @@ export const dispatch = async (
     );
   }
 
-  const handler = service.operations[operation];
+  const handler = Object.hasOwn(service.operations, operation)
+    ? service.operations[operation]
+    : undefined;
   if (handler === undefined) {
     return fail(
       awsError(
@@ -213,8 +221,6 @@ export const dispatch = async (
         : {}),
     };
   } catch (caught) {
-    if (isAwsError(caught)) return fail(caught, operation);
-    const message = caught instanceof Error ? caught.message : String(caught);
-    return fail(awsError("InternalFailure", message, 500), operation);
+    return failFrom(caught, operation);
   }
 };

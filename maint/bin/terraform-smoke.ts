@@ -26,11 +26,7 @@ import {
 } from "@aws-sdk/client-lambda";
 import { resolve } from "path";
 
-const tfCheck = Bun.spawnSync(["terraform", "version"], {
-  stdout: "pipe",
-  stderr: "pipe",
-});
-if (tfCheck.exitCode !== 0) {
+if (Bun.which("terraform") === null) {
   console.error(
     "error: terraform binary not found in PATH. Install terraform before running this script.",
   );

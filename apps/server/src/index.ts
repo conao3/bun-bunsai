@@ -1,8 +1,17 @@
 import { createBunsaiServers } from "./server.ts";
+import { invalidPortMessage, parsePort } from "./cli-args.ts";
 import dashboard from "./dashboard/index.html";
 
+const portText = Bun.env.BUNSAI_PORT || "4566";
+const port = parsePort(portText);
+if (port === undefined) {
+  console.error(`error: ${invalidPortMessage("BUNSAI_PORT", portText)}`);
+  process.exit(2);
+}
+
 const { server } = createBunsaiServers({
-  port: Number(Bun.env.BUNSAI_PORT ?? 4566),
+  port,
+  hostname: Bun.env.BUNSAI_HOST || undefined,
   dashboard,
   hmr: Bun.env.NODE_ENV !== "production",
 });

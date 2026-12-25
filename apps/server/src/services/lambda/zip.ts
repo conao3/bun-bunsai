@@ -43,6 +43,7 @@ export const unzip = (
       bytes.subarray(cursor + 46, cursor + 46 + nameLength),
     );
     cursor += 46 + nameLength + extraLength + commentLength;
+    if (name.split(/[\\/]/).includes("..")) return undefined;
     if (name.endsWith("/")) continue;
     if (view.getUint32(localOffset, true) !== 0x04034b50) return undefined;
     const localNameLength = view.getUint16(localOffset + 26, true);

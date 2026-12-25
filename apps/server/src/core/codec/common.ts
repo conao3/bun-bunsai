@@ -116,8 +116,7 @@ const months = [
   "Dec",
 ] as const;
 
-const fractionalSuffix = (seconds: number): string => {
-  const millis = Math.round((seconds - Math.floor(seconds)) * 1000);
+const fractionalSuffix = (millis: number): string => {
   if (millis === 0) return "";
   return `.${String(millis).padStart(3, "0").replace(/0+$/, "")}`;
 };
@@ -136,7 +135,7 @@ export const epochSecondsToTimestamp = (
   if (typeof value === "string") return value;
   const seconds = toEpochSeconds(value);
   if (Number.isNaN(seconds)) return String(value);
-  const date = new Date(seconds * 1000);
+  const date = new Date(Math.round(seconds * 1000));
   switch (format) {
     case "rfc822": {
       const day = days[date.getUTCDay()];
@@ -146,7 +145,7 @@ export const epochSecondsToTimestamp = (
     case "unixTimestamp":
       return String(seconds);
     default:
-      return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}${fractionalSuffix(seconds)}Z`;
+      return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}T${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}${fractionalSuffix(date.getUTCMilliseconds())}Z`;
   }
 };
 

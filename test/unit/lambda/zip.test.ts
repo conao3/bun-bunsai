@@ -103,3 +103,10 @@ describe("lambda zip", () => {
     expect(unzip(new Uint8Array([1, 2, 3]))).toBeUndefined();
   });
 });
+
+test.each(["../outside.js", "lib/../../outside.js", "..\\outside.js"])(
+  "unzip rejects the escaping entry %s",
+  (name) => {
+    expect(unzip(makeZip({ [name]: "x" }, 0))).toBeUndefined();
+  },
+);

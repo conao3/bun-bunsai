@@ -10,6 +10,7 @@ import type {
 
 const HARNESS = `import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+delete process.env.BUN_BE_BUN;
 const deadline = Number(process.env.__BUNSAI_DEADLINE);
 const context = JSON.parse(process.env.__BUNSAI_CONTEXT);
 context.getRemainingTimeInMillis = () => Math.max(0, deadline - Date.now());
@@ -61,7 +62,7 @@ export const nodeViaBunAdapter: RuntimeAdapter = {
   matches: (runtime) => runtime !== undefined && runtime.startsWith("nodejs"),
   probeHost: async (): Promise<ProbeResult> => ({
     ok: true,
-    interpreterPath: "bun",
+    interpreterPath: process.execPath,
     version: Bun.version,
   }),
   execute: async (args: ExecuteArgs): Promise<LambdaExecution> => {
@@ -87,13 +88,14 @@ export const nodeViaBunAdapter: RuntimeAdapter = {
           : undefined;
 
       const start = Date.now();
-      const proc = Bun.spawn(["bun", harnessPath], {
+      const proc = Bun.spawn([process.execPath, harnessPath], {
         cwd: dir,
         env: {
           PATH: process.env.PATH,
           HOME: process.env.HOME,
           ...args.env,
           ...(nodePath !== undefined ? { NODE_PATH: nodePath } : {}),
+          BUN_BE_BUN: "1",
           __BUNSAI_EVENT: eventPath,
           __BUNSAI_RESULT: resultPath,
           __BUNSAI_HANDLER_FILE: join(dir, resolved.file),

@@ -8,6 +8,16 @@ export function isAwsRequest(req: Request, url: URL): boolean {
   }
 
   if (
+    req.method === "POST" &&
+    url.pathname === "/" &&
+    req.headers
+      .get("content-type")
+      ?.startsWith("application/x-www-form-urlencoded") === true
+  ) {
+    return true;
+  }
+
+  if (
     url.pathname.endsWith("/.well-known/jwks.json") ||
     url.pathname.endsWith("/.well-known/openid-configuration")
   ) {

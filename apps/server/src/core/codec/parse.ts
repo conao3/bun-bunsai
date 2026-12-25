@@ -1,4 +1,6 @@
+import { awsError } from "../errors.ts";
 import type {
+  AwsError,
   ListShape,
   MapShape,
   Member,
@@ -41,6 +43,23 @@ const parseValueFromString = (
   return parseScalar(shape, text);
 };
 
+const setOwn = (
+  target: Record<string, unknown>,
+  key: string,
+  value: unknown,
+): void => {
+  if (key !== "__proto__") {
+    target[key] = value;
+    return;
+  }
+  Object.defineProperty(target, key, {
+    value,
+    configurable: true,
+    enumerable: true,
+    writable: true,
+  });
+};
+
 const parseJsonValue = (
   registry: ShapeRegistry,
   shape: Shape | undefined,
@@ -62,7 +81,7 @@ const parseJsonValue = (
     const valueShape = memberShape(registry, shape.value);
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>))
-      out[k] = parseJsonValue(registry, valueShape, v);
+      setOwn(out, k, parseJsonValue(registry, valueShape, v));
     return out;
   }
   if (shape.type === "blob" && typeof value === "string")
@@ -80,7 +99,7 @@ const parseJsonStructure = (
   if (typeof value !== "object" || value === null)
     return {} as Record<string, unknown>;
   const source = value as Record<string, unknown>;
-  const byWire: Record<string, string> = {};
+  const byWire: Record<string, string> = Object.create(null);
   for (const [name, member] of Object.entries(shape.members)) {
     const wire = member.jsonName ?? member.locationName ?? name;
     byWire[wire] = name;
@@ -88,10 +107,12 @@ const parseJsonStructure = (
   const out: Record<string, unknown> = {};
   for (const [wire, raw] of Object.entries(source)) {
     const name = byWire[wire] ?? wire;
-    const member = shape.members[name];
+    const member = Object.hasOwn(shape.members, name)
+      ? shape.members[name]
+      : undefined;
     const memberSh =
       member === undefined ? undefined : memberShape(registry, member);
-    out[name] = parseJsonValue(registry, memberSh, raw);
+    setOwn(out, name, parseJsonValue(registry, memberSh, raw));
   }
   return out;
 };
@@ -106,9 +127,16 @@ const parseBodyJson = (
   try {
     parsed = JSON.parse(bodyText);
   } catch {
-    return {};
+    throw awsError(
+      "SerializationException",
+      "The request body is not valid JSON.",
+    );
   }
-  if (typeof parsed !== "object" || parsed === null) return {};
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+    throw awsError(
+      "SerializationException",
+      "The request body must be a JSON object.",
+    );
   if (shape !== undefined && shape.type === "structure")
     return parseJsonStructure(registry, shape, parsed);
   return parsed as Record<string, unknown>;
@@ -373,21 +401,6 @@ type XmlNode = {
   attrs: Record<string, string>;
 };
 
-const parseXmlRoot = (xml: string): XmlNode => {
-  const stripped = xml
-    .replace(
-      /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?xml[^?]*\?>/g,
-      (_match, cdata?: string) =>
-        cdata
-          ?.replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;") ?? "",
-    )
-    .trim();
-  const node = parseXmlNodes(stripped);
-  return node[0] ?? { name: "", children: [], text: "", attrs: {} };
-};
-
 const xmlEntities: Record<string, string> = {
   lt: "<",
   gt: ">",
@@ -414,67 +427,61 @@ const unescapeXml = (value: string): string =>
     },
   );
 
-const parseXmlNodes = (xml: string): XmlNode[] => {
-  const nodes: XmlNode[] = [];
-  const tagRe = /<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"]*")*)\s*(\/?)>/g;
-  let cursor = 0;
-  let match: RegExpExecArray | null = tagRe.exec(xml);
-  while (match !== null) {
-    const name = match[1];
-    const attrs = parseAttrs(match[2]);
-    if (match[3] === "/") {
-      nodes.push({ name, children: [], text: "", attrs });
-      cursor = tagRe.lastIndex;
-      tagRe.lastIndex = cursor;
-      match = tagRe.exec(xml);
-      continue;
-    }
-    const closeRe = new RegExp(`</${name}>`, "g");
-    let depth = 1;
-    const innerStart = tagRe.lastIndex;
-    const openRe = new RegExp(`<${name}(?:\\s[^>]*)?>`, "g");
-    let scan = innerStart;
-    while (depth > 0) {
-      closeRe.lastIndex = scan;
-      const close = closeRe.exec(xml);
-      if (close === null) break;
-      openRe.lastIndex = scan;
-      let opens = 0;
-      let om: RegExpExecArray | null = openRe.exec(xml);
-      while (om !== null && om.index < close.index) {
-        if (om[0].endsWith("/>") === false) opens += 1;
-        om = openRe.exec(xml);
-      }
-      depth += opens - 1;
-      scan = close.index + close[0].length;
-      if (depth === 0) {
-        const inner = xml.slice(innerStart, close.index);
-        const children = parseXmlNodes(inner);
-        const text = children.length === 0 ? unescapeXml(inner) : "";
-        nodes.push({ name, children, text, attrs });
-        cursor = scan;
-        break;
-      }
-    }
-    tagRe.lastIndex = cursor;
-    match = tagRe.exec(xml);
-  }
-  return nodes;
-};
-
 const parseAttrs = (text: string): Record<string, string> => {
   const out: Record<string, string> = {};
-  const re = /([\w:.-]+)\s*=\s*"([^"]*)"/g;
+  const re = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
   let m: RegExpExecArray | null = re.exec(text);
   while (m !== null) {
-    out[m[1]] = unescapeXml(m[2]);
+    out[m[1]] = unescapeXml(m[2] ?? m[3]);
     m = re.exec(text);
   }
   return out;
 };
 
+const malformedXml = (): AwsError =>
+  awsError(
+    "MalformedXML",
+    "The XML you provided was not well-formed or did not validate against our published schema",
+  );
+
+const xmlTokenRe =
+  /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<\?[\s\S]*?\?>|<\/([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|[^<]+/gy;
+
+const parseXmlRoot = (xml: string): XmlNode => {
+  const root: XmlNode = { name: "", children: [], text: "", attrs: {} };
+  const stack: XmlNode[] = [root];
+  let cursor = 0;
+  for (const match of xml.matchAll(xmlTokenRe)) {
+    cursor = match.index + match[0].length;
+    const [token, cdata, closeName, openName, attrText, selfClosing] = match;
+    const current = stack[stack.length - 1];
+    if (cdata !== undefined) {
+      current.text += cdata;
+    } else if (closeName !== undefined) {
+      if (stack.length === 1 || current.name !== closeName)
+        throw malformedXml();
+      if (current.children.length > 0) current.text = "";
+      stack.pop();
+    } else if (openName !== undefined) {
+      const node: XmlNode = {
+        name: openName,
+        children: [],
+        text: "",
+        attrs: parseAttrs(attrText),
+      };
+      current.children.push(node);
+      if (selfClosing === "") stack.push(node);
+    } else if (!token.startsWith("<")) {
+      current.text += unescapeXml(token);
+    }
+  }
+  if (cursor !== xml.length || stack.length !== 1 || root.children.length !== 1)
+    throw malformedXml();
+  return root.children[0];
+};
+
 const childrenByName = (node: XmlNode): Record<string, XmlNode[]> => {
-  const map: Record<string, XmlNode[]> = {};
+  const map: Record<string, XmlNode[]> = Object.create(null);
   for (const child of node.children) {
     (map[child.name] ??= []).push(child);
   }
@@ -525,15 +532,16 @@ const parseXmlMapEntries = (
     const keyNode = byName[keyName]?.[0];
     const valueNode = byName[valueName]?.[0];
     if (keyNode === undefined) continue;
-    out[unescapeXmlText(keyNode)] =
+    setOwn(
+      out,
+      keyNode.text,
       valueNode === undefined
         ? undefined
-        : parseXmlValue(registry, valueShape, valueNode);
+        : parseXmlValue(registry, valueShape, valueNode),
+    );
   }
   return out;
 };
-
-const unescapeXmlText = (node: XmlNode): string => node.text;
 
 const parseXmlStructure = (
   registry: ShapeRegistry,
@@ -541,7 +549,7 @@ const parseXmlStructure = (
   children: XmlNode[],
   attrs: Record<string, string> = {},
 ): Record<string, unknown> => {
-  const byWire: Record<string, string> = {};
+  const byWire: Record<string, string> = Object.create(null);
   const flattenedLists = new Set<string>();
   const attrMembers: { name: string; wire: string; member: Member }[] = [];
   for (const [name, member] of Object.entries(shape.members)) {
@@ -569,7 +577,7 @@ const parseXmlStructure = (
     byWire[member.locationName ?? name] = name;
   }
 
-  const tmp: Record<string, XmlNode[]> = {};
+  const tmp: Record<string, XmlNode[]> = Object.create(null);
   for (const child of children) (tmp[child.name] ??= []).push(child);
 
   const out: Record<string, unknown> = {};
@@ -597,14 +605,14 @@ const parseXmlStructure = (
 };
 
 const formToTree = (entries: [string, string][]): Record<string, unknown> => {
-  const root: Record<string, unknown> = {};
+  const root: Record<string, unknown> = Object.create(null);
   for (const [key, value] of entries) {
     const parts = key.split(".");
     let node: Record<string, unknown> = root;
     for (let i = 0; i < parts.length - 1; i += 1) {
       const part = parts[i];
       if (typeof node[part] !== "object" || node[part] === null)
-        node[part] = {} as Record<string, unknown>;
+        node[part] = Object.create(null) as Record<string, unknown>;
       node = node[part] as Record<string, unknown>;
     }
     node[parts[parts.length - 1]] = value;
@@ -634,7 +642,7 @@ const collectIndexed = (
     containerKey === undefined
       ? node
       : (node[containerKey] as Record<string, unknown> | undefined);
-  if (container === undefined) return [];
+  if (typeof container !== "object" || container === null) return [];
   const indices = Object.keys(container)
     .filter((k) => /^\d+$/.test(k))
     .sort((a, b) => Number(a) - Number(b));
@@ -683,7 +691,7 @@ const parseQueryMap = (
     const entry = container[idx] as Record<string, unknown>;
     const key = entry[keyName];
     if (typeof key !== "string") continue;
-    out[key] = parseQueryNode(registry, valueShape, entry[valueName]);
+    setOwn(out, key, parseQueryNode(registry, valueShape, entry[valueName]));
   }
   return out;
 };

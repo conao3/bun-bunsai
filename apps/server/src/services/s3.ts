@@ -260,14 +260,6 @@ const cannedAclGrants = (acl: string | undefined) => {
 const escapeXml = (value: string): string =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const decodeXmlEntities = (value: string): string =>
-  value
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&");
-
 const bucketKeyFromPath = (
   path: string,
 ): { bucket: string | undefined; key: string | undefined } => {
@@ -1206,25 +1198,22 @@ const s3: ServiceDefinition = {
       }
       return {};
     },
-    DeleteObjects: async (_input, ctx, req) => {
+    DeleteObjects: async (input, ctx, req) => {
       const { bucket } = bucketKeyFromPath(req.path);
       if (bucket === undefined) {
         throw awsError("InvalidBucketName", "bucket name required", 400);
       }
       const target = getBucket(ctx, bucket);
       const versioned = target.versioningStatus === "Enabled";
-      const quiet = /<Quiet>\s*true\s*<\/Quiet>/i.test(req.bodyText);
-      const objectEntries = [
-        ...req.bodyText.matchAll(/<Object>([\s\S]*?)<\/Object>/g),
-      ].map((m) => {
-        const block = m[1];
-        const keyMatch = block.match(/<Key>([\s\S]*?)<\/Key>/);
-        const vidMatch = block.match(/<VersionId>([\s\S]*?)<\/VersionId>/);
-        return {
-          key: keyMatch ? decodeXmlEntities(keyMatch[1]) : "",
-          versionId: vidMatch ? decodeXmlEntities(vidMatch[1]) : undefined,
-        };
-      });
+      const request = input["Delete"] as {
+        Quiet?: boolean;
+        Objects: { Key: string; VersionId?: string }[];
+      };
+      const quiet = request.Quiet === true;
+      const objectEntries = request.Objects.map((object) => ({
+        key: object.Key,
+        versionId: object.VersionId,
+      }));
       const objects = { ...target.objects };
       const deletedParts: string[] = [];
       for (const entry of objectEntries) {

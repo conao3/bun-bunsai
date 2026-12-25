@@ -105,6 +105,25 @@ export const routeRequest = (req: Request, url: URL): RouteResult => {
   };
 };
 
+const unsignedStsActions = [
+  "AssumeRoleWithSAML",
+  "AssumeRoleWithWebIdentity",
+] as const;
+
+export const isUnsignedStsRequest = (
+  req: Request,
+  url: URL,
+  bodyBytes: Uint8Array,
+): boolean => {
+  if (req.method !== "POST" || url.pathname !== "/") return false;
+  if (req.headers.has("authorization") || req.headers.has("x-amz-target"))
+    return false;
+  const action = new URLSearchParams(new TextDecoder().decode(bodyBytes)).get(
+    "Action",
+  );
+  return unsignedStsActions.some((name) => name === action);
+};
+
 export const pickService = (
   candidates: ServiceDefinition[],
   path: string,

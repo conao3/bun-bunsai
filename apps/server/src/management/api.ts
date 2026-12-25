@@ -38,8 +38,14 @@ export type ManagementDeps = {
   gatewayPort: number;
 };
 
+const bigintToString = (_key: string, value: unknown): unknown =>
+  typeof value === "bigint" ? value.toString() : value;
+
+const stringify = (value: unknown): string =>
+  JSON.stringify(value, bigintToString);
+
 const json = (value: unknown, status = 200): Response =>
-  new Response(JSON.stringify(value), {
+  new Response(stringify(value), {
     status,
     headers: { "content-type": "application/json" },
   });
@@ -59,7 +65,7 @@ const snapshotMeta = (
     entryCount += bucket.size;
     plain[key] = Object.fromEntries(bucket.entries());
   }
-  const sizeBytes = new TextEncoder().encode(JSON.stringify(plain)).length;
+  const sizeBytes = new TextEncoder().encode(stringify(plain)).length;
   return {
     id,
     name,
@@ -76,6 +82,24 @@ const defaultName = (): string => {
   const mm = now.getMinutes().toString().padStart(2, "0");
   const ss = now.getSeconds().toString().padStart(2, "0");
   return `snapshot-${hh}${mm}${ss}`;
+};
+
+const readSnapshotRequest = async (
+  req: Request,
+): Promise<{ name?: string } | undefined> => {
+  const text = await req.text();
+  if (text.trim() === "") return {};
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body))
+    return undefined;
+  const { name } = body as { name?: unknown };
+  if (name === undefined || name === null) return {};
+  return typeof name === "string" ? { name } : undefined;
 };
 
 const snapshotsPath = "/__bunsai/snapshots";
@@ -149,7 +173,16 @@ export const handleManagement = async (
   }
 
   if (url.pathname === snapshotsPath && req.method === "POST") {
-    const body = (await req.json().catch(() => ({}))) as { name?: string };
+    const body = await readSnapshotRequest(req);
+    if (body === undefined)
+      return json(
+        {
+          code: "BadRequest",
+          message:
+            "The body must be empty or a JSON object with an optional string 'name'",
+        },
+        400,
+      );
     const id = crypto.randomUUID();
     const name = body.name ?? defaultName();
     const data = dumpState(deps.store);
@@ -177,7 +210,7 @@ export const handleManagement = async (
       return new Response(null, { status: 204 });
     }
 
-    if (parts[0] === "restore" && req.method === "POST") {
+    if (parts.length === 1 && parts[0] === "restore" && req.method === "POST") {
       const entry = deps.snapshots.find((e) => e.meta.id === id);
       if (entry === undefined)
         return json(

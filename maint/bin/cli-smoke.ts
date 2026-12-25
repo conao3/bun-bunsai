@@ -2,11 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const cliCheck = Bun.spawnSync(["aws", "--version"], {
-  stdout: "pipe",
-  stderr: "pipe",
-});
-if (cliCheck.exitCode !== 0) {
+if (Bun.which("aws") === null) {
   console.error(
     "error: aws CLI not found in PATH. Install AWS CLI v2 before running this script.",
   );

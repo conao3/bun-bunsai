@@ -35,7 +35,7 @@ test("probeAdapter reports node-via-bun as ready (bun is in-process)", async () 
   const probe = await probeAdapter(node);
   expect(probe.ok).toBe(true);
   if (probe.ok) {
-    expect(probe.interpreterPath).toBe("bun");
+    expect(probe.interpreterPath).toBe(process.execPath);
     expect(probe.version.length).toBeGreaterThan(0);
   }
 });

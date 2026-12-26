@@ -1,3 +1,6 @@
+import { authenticate } from "./core/sigv4.ts";
+import { permitted } from "./core/iam-policy.ts";
+import { awsError } from "./core/errors.ts";
 import { dispatch } from "./core/framework.ts";
 import { serializeError } from "./core/protocol.ts";
 import { isAwsRequest } from "./core/is-aws-request.ts";
@@ -7,7 +10,9 @@ import {
   isUnsignedStsRequest,
   routeRequest,
 } from "./core/router.ts";
-import { createStateStore } from "./core/state.ts";
+import { readFileSync } from "node:fs";
+import { seedIam } from "./services/iam.ts";
+import { createStateStore, scopedStore } from "./core/state.ts";
 import { recordManagementEvent } from "./services/cloudtrail.ts";
 import type { Protocol } from "./core/types.ts";
 import { createSnapshotRegistry, handleManagement } from "./management/api.ts";
@@ -70,6 +75,16 @@ export function createBunsaiApp(options?: {
   gatewayPort?: number | (() => number);
 }) {
   const store = createStateStore();
+  if (Bun.env.BUNSAI_ENFORCE_IAM === "1" && Bun.env.BUNSAI_IAM_SEED) {
+    seedIam(
+      scopedStore(store, {
+        account: "000000000000",
+        region: "us-east-1",
+        service: "iam",
+      }),
+      JSON.parse(readFileSync(Bun.env.BUNSAI_IAM_SEED, "utf8")),
+    );
+  }
   const log = createRequestLog();
   const snapshots = createSnapshotRegistry();
   const startedAt = Date.now();
@@ -83,7 +98,58 @@ export function createBunsaiApp(options?: {
     const discovery = await handleCognitoDiscovery(req, url);
     if (discovery !== undefined) return discovery;
     const route = routeRequest(req, url);
+    const enforce = Bun.env.BUNSAI_ENFORCE_IAM === "1";
+    const signedBody = enforce
+      ? new Uint8Array(
+          await (
+            route.service === "execute-api" ? req.clone() : req
+          ).arrayBuffer(),
+        )
+      : undefined;
+    const identity = signedBody
+      ? authenticate(req, url, signedBody, route, store)
+      : undefined;
+    if (enforce && !identity) {
+      const service = route.service
+        ? findService(route.service, url.pathname, route.target)
+        : undefined;
+      const protocol =
+        service?.resolveProtocol?.({
+          headers: req.headers,
+          target: route.target,
+          path: url.pathname,
+        }) ??
+        service?.protocol ??
+        "json";
+      const error = serializeError(
+        protocol,
+        awsError(
+          "AccessDeniedException",
+          "The security token or request signature is invalid or expired.",
+          403,
+        ),
+        { requestId, xmlRoot: service?.xmlErrorRoot },
+      );
+      return new Response(error.body, {
+        status: 403,
+        headers: {
+          "content-type": error.contentType,
+          "x-amzn-requestid": requestId,
+          ...error.headers,
+        },
+      });
+    }
     if (route.service === "execute-api") {
+      if (identity) {
+        const api = (req.headers.get("host") ?? url.hostname).split(".")[0];
+        const [stage, ...path] = url.pathname.split("/").filter(Boolean);
+        const resource = `arn:aws:execute-api:${route.region}:${route.account}:${api}/${stage}/${req.method}/${path.join("/")}`;
+        if (!permitted(identity, [{ action: "execute-api:Invoke", resource }]))
+          return Response.json(
+            { __type: "AccessDeniedException", message: "Access denied" },
+            { status: 403 },
+          );
+      }
       const executeApiResp = await handleExecuteApi(
         req,
         url,
@@ -93,8 +159,13 @@ export function createBunsaiApp(options?: {
       );
       if (executeApiResp !== undefined) return executeApiResp;
     }
-    const bodyBytes = new Uint8Array(await req.arrayBuffer());
-    if (route.service !== "sts" && isUnsignedStsRequest(req, url, bodyBytes))
+
+    const bodyBytes = signedBody ?? new Uint8Array(await req.arrayBuffer());
+    if (
+      !identity &&
+      route.service !== "sts" &&
+      isUnsignedStsRequest(req, url, bodyBytes)
+    )
       route.service = "sts";
     const service =
       route.service === undefined
@@ -195,7 +266,7 @@ export function createBunsaiApp(options?: {
     }
 
     const parsed = buildParsedRequest(req, url, bodyBytes, route, protocol);
-    const result = await dispatch(service, parsed, store, requestId);
+    const result = await dispatch(service, parsed, store, requestId, identity);
     if (
       result.service !== "cloudtrail" ||
       result.operation !== "LookupEvents"

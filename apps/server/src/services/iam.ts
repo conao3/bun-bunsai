@@ -2,6 +2,7 @@ import { awsError } from "../core/framework.ts";
 import { lazyServiceModel } from "../core/shapes.ts";
 import type {
   OperationHandler,
+  ScopedStore,
   ServiceContext,
   ServiceDefinition,
 } from "../core/types.ts";
@@ -370,8 +371,8 @@ const samlProviderArnOf = (account: string, name: string): string =>
 const randomHex = (length: number): string => {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let result = "";
-  for (let i = 0; i < length; i += 1) {
-    result += chars[Math.floor(Math.random() * chars.length)];
+  for (const byte of crypto.getRandomValues(new Uint8Array(length))) {
+    result += chars[byte % chars.length];
   }
   return result;
 };
@@ -521,6 +522,45 @@ const ListRoles: OperationHandler = (input, ctx) => {
   );
   return { Roles: items, IsTruncated, ...(Marker !== undefined && { Marker }) };
 };
+
+export function seedIam(store: ScopedStore, seed: unknown) {
+  const { UserName, AccessKeyId, SecretAccessKey, PolicyDocument } =
+    seed as Record<string, unknown>;
+  if (
+    typeof UserName !== "string" ||
+    !/^[-\w+=,.@]{1,64}$/.test(UserName) ||
+    typeof AccessKeyId !== "string" ||
+    !/^AKIA[A-Z0-9]{16}$/.test(AccessKeyId) ||
+    typeof SecretAccessKey !== "string" ||
+    !SecretAccessKey ||
+    !PolicyDocument ||
+    typeof PolicyDocument !== "object" ||
+    !("Statement" in PolicyDocument)
+  )
+    throw new Error(
+      "Invalid BUNSAI_IAM_SEED user, access key or policy document",
+    );
+  const CreateDate = new Date().toISOString();
+  store.set<StoredUser>(userKey(UserName), {
+    UserName,
+    CreateDate,
+    Path: "/",
+    UserId: "AIDA" + randomHex(17),
+    Arn: userArnOf(store.scope.account, "/", UserName),
+  });
+  store.set<StoredAccessKey>(accessKeyKey(AccessKeyId), {
+    UserName,
+    CreateDate,
+    AccessKeyId,
+    SecretAccessKey,
+    Status: "Active",
+  });
+  store.set<StoredUserPolicy>(userPolicyKey(UserName, "seed"), {
+    UserName,
+    PolicyName: "seed",
+    PolicyDocument: JSON.stringify(PolicyDocument),
+  });
+}
 
 const CreateUser: OperationHandler = (input, ctx) => {
   const name = requireString(input, "UserName");

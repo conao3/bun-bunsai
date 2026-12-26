@@ -92,7 +92,7 @@ Override the listen address with an environment variable or a CLI option:
 
 The CLI options apply to `bunx @conao3/bunsai` and `bun apps/server/src/cli.ts`; the single binary reads the environment variables.
 
-By default, bunsai listens only on the local machine. To listen on all IPv4 interfaces, set `BUNSAI_HOST=0.0.0.0` or pass `--host 0.0.0.0`. Only do this on a trusted network because bunsai has no access control and runs Lambda code with its own privileges.
+By default, bunsai listens only on the local machine. To listen on all IPv4 interfaces, set `BUNSAI_HOST=0.0.0.0` or pass `--host 0.0.0.0`. Only do this on a trusted network because the management API is unauthenticated and runs Lambda code with its own privileges.
 
 ## Performance
 
@@ -113,7 +113,7 @@ bun maint/bin/bench-startup.ts [<bin-path>] [<localstack-image>]
 
 ## Pointing Clients at bunsai
 
-bunsai does not validate credentials: any key/secret pair will work.
+By default, any key and secret work. With [IAM enforcement](#iam-enforcement), use the access key and secret of an authorized IAM user.
 
 ### AWS CLI
 
@@ -217,12 +217,41 @@ curl http://localhost:4566/__bunsai/snapshots
 curl -X POST http://localhost:4566/__bunsai/snapshots/<id>/restore
 ```
 
+## IAM enforcement
+
+Set `BUNSAI_ENFORCE_IAM=1` to require SigV4 and IAM authorization for AWS operations. With the variable unset, the gateway accepts arbitrary credentials and ignores policies. The management API, dashboard and public Cognito discovery documents remain unauthenticated. Use only local test credentials on a trusted machine.
+
+A new process has an empty IAM store and denies all AWS operations under enforcement. To provision the first user, set `BUNSAI_IAM_SEED` to the path of a private JSON file like this one. Replace the example secret and grant only the actions your tests need.
+
+```json
+{
+  "UserName": "reader",
+  "AccessKeyId": "AKIA0000000000000000",
+  "SecretAccessKey": "local-example",
+  "PolicyDocument": {
+    "Statement": {
+      "Effect": "Allow",
+      "Action": "s3:ListAllMyBuckets",
+      "Resource": "*"
+    }
+  }
+}
+```
+
+```sh
+BUNSAI_ENFORCE_IAM=1 BUNSAI_IAM_SEED=./iam.json bun apps/server/src/cli.ts
+```
+
+The seed creates a user, active key and inline policy in account `000000000000`, region `us-east-1`, at startup. The gateway looks for keys in the signing region first, then in `us-east-1`. Use the IAM API with appropriate permissions to manage users, keys and policies. In-memory changes last for the life of the process.
+
+- SigV4 authorization headers allow 15 minutes of clock skew. Presigned URLs expire after the signed lifetime, up to seven days. S3 supports `UNSIGNED-PAYLOAD`. Temporary STS credentials and streaming signatures are unsupported.
+- User and group inline policies and attached managed policies use `Allow` and `Deny`. An explicit deny wins. Every requested resource needs a grant. Action matching ignores case, ARN matching preserves case, and both support `*` and `?`. Resource grants require a matching user ARN or `*` principal. Unsupported conditions cannot grant access, and conditional denies apply conservatively.
+- Resource policies are read from S3 buckets, DynamoDB tables, SQS queues, SNS topics, Secrets Manager secrets, KMS keys and Lambda functions. ARN resolution also covers common IAM, STS, SSM and API Gateway operations. Other operations use the service name and operation with resource `*`. This subset omits role sessions, permission boundaries and organization policies.
+
 ## Scope / Limitations
 
 - **In-memory state**: all resources live in process memory; state does not persist across process restarts. Use [snapshots](#state-snapshots) to checkpoint and restore state across runs.
 - **Lambda host-spawn execution**: bunsai runs Lambda functions by spawning the host language runtime via `Bun.spawn`. `nodejs*` runs in a child process of the same Bun executable that runs bunsai, so the single binary needs no separate Bun installation; `python*`, `ruby*`, `java*`, `dotnet*`, `provided.al*` and `go1.x` invoke the matching host interpreter (`python3` / `ruby` / `java` / `dotnet`, or the zip's `bootstrap` binary for `provided.al*`). If the required host runtime is not installed, the handler invocation returns `Runtime.NotReady`. Override the interpreter path with `BUNSAI_LAMBDA_PYTHON` / `BUNSAI_LAMBDA_RUBY` / `BUNSAI_LAMBDA_JAVA` / `BUNSAI_LAMBDA_DOTNET`. Memory / CPU limits, VPC config and per-invocation cold-start isolation are not enforced; the spawned process runs with bunsai's host privileges.
-- **SigV4 not validated**: request signatures are accepted unconditionally; any key/secret pair works.
-- **IAM not enforced**: any credential pair (including `test`/`test`) is accepted; policies are ignored.
 - **No `rpcv2Cbor` protocol**: AWS is rolling out a new binary protocol that bunsai does not yet support.
 - **No event-stream APIs**: streaming operations such as `Kinesis SubscribeToShard` are not supported.
 - **Service fidelity varies**: some services are partial stubs; see [STATUS.md](./STATUS.md) for per-service and per-operation coverage.

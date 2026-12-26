@@ -1,3 +1,6 @@
+import { permitted } from "./iam-policy.ts";
+import { requiredPermissions } from "./iam-resources.ts";
+import type { Identity } from "./sigv4.ts";
 import { awsError } from "./errors.ts";
 import { parseInput, serializeError, serializeOutput } from "./protocol.ts";
 import { validateInput } from "./codec/validate.ts";
@@ -85,6 +88,7 @@ export const dispatch = async (
   req: ParsedRequest,
   store: StateStore,
   requestId?: string,
+  identity?: Identity,
 ): Promise<DispatchResult> => {
   const model = await resolveModel(service.model);
   const xmlRoot = service.xmlErrorRoot;
@@ -186,6 +190,22 @@ export const dispatch = async (
             shape: inputShape,
             requestUri: op?.http?.requestUri,
           });
+    if (
+      identity &&
+      !permitted(
+        identity,
+        requiredPermissions(ctx.store, req, operation, input),
+      )
+    ) {
+      return fail(
+        awsError(
+          "AccessDeniedException",
+          `User: ${identity.arn} is not authorized to perform: ${service.name}:${operation}`,
+          403,
+        ),
+        operation,
+      );
+    }
     const invalid = validateInput(
       req.protocol,
       model?.registry,

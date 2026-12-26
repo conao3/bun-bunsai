@@ -1,0 +1,93 @@
+{
+  "base": "6a67598ef0f7f09721ad0279278015f2081b39fb",
+  "stage": 1,
+  "findings": [
+    {
+      "id": "A1",
+      "kind": "pagination bug",
+      "locations": [
+        "apps/server/src/services/mediaconvert.ts:933-941",
+        "apps/server/src/services/mediaconvert.ts:980",
+        "apps/server/models/mediaconvert.json#shapes.StartJobsQueryRequest.members.NextToken"
+      ],
+      "evidence": "StartJobsQuery discards NextToken. GetJobsQueryResults always supplies undefined to paginateItems. In a fresh scoped store with two CreateJob calls (Role set, Settings empty), StartJobsQuery with MaxResults 1 followed by GetJobsQueryResults returned job 1798282895-1kgtpmi and token MQ==. Repeating with that token returned the identical job and token.",
+      "verify": "Assert distinct IDs and no second token. Persist NextToken on the query and pass it to paginateItems."
+    },
+    {
+      "id": "A2",
+      "kind": "test prerequisite",
+      "locations": ["test/e2e/lambda-runtime-java.test.ts:42-67"],
+      "evidence": "The runtime probe passed but spawning javac threw ENOENT in beforeAll. The exitCode guard never runs for a missing executable. The installed Java compiler module worked through a temporary launcher.",
+      "verify": "Run with java available and javac absent. Check javac and zip availability before spawning and report a real skip if unavailable."
+    },
+    {
+      "id": "A3",
+      "kind": "redundant code",
+      "locations": ["apps/server/src/services/config.ts:1734-1770"],
+      "evidence": "SelectResourceConfig and SelectAggregateResourceConfig duplicate both Expression checks, error payloads and empty result construction.",
+      "verify": "Compare missing, malformed and valid expressions on both operations. Share validation while retaining distinct public handlers for aggregate semantics."
+    },
+    {
+      "id": "A4",
+      "kind": "duplicate test",
+      "locations": [
+        "test/e2e/kms-ops.test.ts:162-180",
+        "test/e2e/kms-fidelity.test.ts:121-139"
+      ],
+      "evidence": "Identical test bodies and equivalent startApp clients use the same 32-byte request, blob and ID checks and decrypted length check.",
+      "verify": "Keep one round trip. Confirm neither suite relies on the extra created key."
+    },
+    {
+      "id": "A5",
+      "kind": "vacuous assertion",
+      "locations": ["test/e2e/sqs-con2011.test.ts:278-306"],
+      "evidence": "Cleanup skips missing URLs and ends with expect(true).toBe(true). SDK errors still fail the test but a no-op deletion would pass.",
+      "verify": "Keep cleanup. Check exact queue names are absent after deletion or move cleanup into teardown."
+    },
+    {
+      "id": "A6",
+      "kind": "wall-clock wait",
+      "locations": [
+        "test/e2e/mediaconvert.test.ts:233",
+        "apps/server/src/services/mediaconvert.ts:127",
+        "apps/server/src/services/mediaconvert.ts:273-278"
+      ],
+      "seconds": 31,
+      "evidence": "GetJob computes COMPLETE from elapsed whole seconds at 30. No background job must finish.",
+      "verify": "Advance the clock and retain both COMPLETE and rejected cancellation checks."
+    },
+    {
+      "id": "A7",
+      "kind": "wall-clock wait",
+      "locations": [
+        "test/e2e/sagemaker.test.ts:109,326,340",
+        "apps/server/src/services/sagemaker.ts:1543-1557"
+      ],
+      "seconds": 7.5,
+      "evidence": "Three 2500 ms sleeps cover two-second transitions computed on read from CreationTime or LastModifiedTime.",
+      "verify": "Advance for both Creating and Updating and keep the intermediate assertions."
+    },
+    {
+      "id": "A8",
+      "kind": "wall-clock wait",
+      "locations": [
+        "test/e2e/ec2-con1869.test.ts:47,49,72,100,102",
+        "apps/server/src/services/ec2.ts:1233-1251"
+      ],
+      "seconds": 5.5,
+      "evidence": "Five 1100 ms waits cover one-second instance state thresholds computed by instanceState.",
+      "verify": "Freeze before launch to avoid crossing a whole-second boundary. Advance for each transition and retain terminated filtering."
+    },
+    {
+      "id": "A9",
+      "kind": "wall-clock wait",
+      "locations": [
+        "test/e2e/codedeploy.test.ts:230,259",
+        "apps/server/src/services/codedeploy.ts:141-143"
+      ],
+      "seconds": 7.5,
+      "evidence": "The deployment status calculation compares Date.now() against createTime at 1000 and 5000 ms. The test waits 1500 and 6000 ms.",
+      "verify": "Advance each deployment independently and retain the stop and rejection checks."
+    }
+  ]
+}

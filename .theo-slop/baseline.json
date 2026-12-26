@@ -1,0 +1,586 @@
+{
+  "base": "6a67598ef0f7f09721ad0279278015f2081b39fb",
+  "environment": "Debian 13 x86_64, Bun 1.5.0 (9749a871a), frozen install",
+  "method": "Fresh processes timed with Python time.monotonic, including startup. Serial within each series. Targeted series overlapped full runs and some other VM measurements. No clock overrides in baseline.",
+  "initial_failure": "First bun test hit ENOENT for javac in test/e2e/lambda-runtime-java.test.ts:54. Added a temporary executable on PATH invoking java -m jdk.compiler/com.sun.tools.javac.Main \"$@\" with Java 21.0.13. Three subsequent full runs and all ten isolated Java runs used it.",
+  "flakes_observed": 0,
+  "full_suite_files": 585,
+  "series": [
+    {
+      "command": "bun test ./test/e2e/mediaconvert.test.ts",
+      "successful_median_seconds": 31.27785,
+      "runs": [
+        {
+          "seconds": 31.2331,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2624,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.323,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2904,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2701,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2856,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2301,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.3032,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2971,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        },
+        {
+          "seconds": 31.2686,
+          "exit": 0,
+          "pass": 17,
+          "fail": 0,
+          "expect": 59,
+          "failed": [],
+          "skip": 0,
+          "tests": 17
+        }
+      ]
+    },
+    {
+      "command": "bun test",
+      "successful_median_seconds": 95.6029,
+      "runs": [
+        {
+          "seconds": 95.1778,
+          "exit": 1,
+          "pass": 4572,
+          "skip": 83,
+          "fail": 1,
+          "expect": 18644,
+          "failed": ["(fail) (unnamed) [51.95ms]"],
+          "tests": 4656
+        },
+        {
+          "seconds": 95.409,
+          "exit": 0,
+          "pass": 4573,
+          "skip": 83,
+          "fail": 0,
+          "expect": 18648,
+          "failed": [],
+          "tests": 4656
+        },
+        {
+          "seconds": 95.6029,
+          "exit": 0,
+          "pass": 4573,
+          "skip": 83,
+          "fail": 0,
+          "expect": 18648,
+          "failed": [],
+          "tests": 4656
+        },
+        {
+          "seconds": 96.245,
+          "exit": 0,
+          "pass": 4573,
+          "skip": 83,
+          "fail": 0,
+          "expect": 18648,
+          "failed": [],
+          "tests": 4656
+        }
+      ]
+    },
+    {
+      "command": "bun test ./test/e2e/lambda-runtime-java.test.ts",
+      "successful_median_seconds": 0.96115,
+      "runs": [
+        {
+          "seconds": 1.1433,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 1.0807,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.9776,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 1.0006,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.9072,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.9466,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.887,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.8625,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.894,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        },
+        {
+          "seconds": 0.9757,
+          "exit": 0,
+          "pass": 1,
+          "fail": 0,
+          "expect": 4,
+          "failed": [],
+          "skip": 0,
+          "tests": 1
+        }
+      ]
+    },
+    {
+      "command": "bun test ./test/e2e/sagemaker.test.ts",
+      "successful_median_seconds": 7.75755,
+      "runs": [
+        {
+          "seconds": 7.7511,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.7083,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.7397,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.7374,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.7324,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.8087,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.764,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.7954,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.8347,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        },
+        {
+          "seconds": 7.7942,
+          "exit": 0,
+          "pass": 7,
+          "fail": 0,
+          "expect": 31,
+          "failed": [],
+          "skip": 0,
+          "tests": 7
+        }
+      ]
+    },
+    {
+      "command": "bun test ./test/e2e/ec2-con1869.test.ts",
+      "successful_median_seconds": 5.8591,
+      "runs": [
+        {
+          "seconds": 5.8219,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8718,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8882,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8153,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8765,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8381,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.9266,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8464,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.7759,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        },
+        {
+          "seconds": 5.8899,
+          "exit": 0,
+          "pass": 5,
+          "fail": 0,
+          "expect": 24,
+          "failed": [],
+          "skip": 0,
+          "tests": 5
+        }
+      ]
+    },
+    {
+      "command": "bun test ./test/e2e/codedeploy.test.ts",
+      "successful_median_seconds": 7.7538,
+      "runs": [
+        {
+          "seconds": 7.7491,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.7648,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.74,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.7862,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.754,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.7536,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.7055,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.7282,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.7805,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        },
+        {
+          "seconds": 7.8041,
+          "exit": 0,
+          "pass": 9,
+          "fail": 0,
+          "expect": 60,
+          "failed": [],
+          "skip": 0,
+          "tests": 9
+        }
+      ]
+    }
+  ]
+}

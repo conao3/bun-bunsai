@@ -261,6 +261,7 @@ test("AppSync function lifecycle", async () => {
   expect(fn.functionConfiguration?.functionArn).toContain("functions/");
 
   const fnId = fn.functionConfiguration!.functionId!;
+  expect(fnId).toMatch(/^[_A-Za-z][_0-9A-Za-z]*$/);
 
   const got = await client.send(
     new GetFunctionCommand({ apiId, functionId: fnId }),

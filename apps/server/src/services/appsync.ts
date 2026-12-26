@@ -928,7 +928,7 @@ const DeleteResolver: OperationHandler = (input, ctx) => {
 const CreateFunction: OperationHandler = (input, ctx) => {
   const apiId = requireString(input, "apiId");
   requireApi(ctx, apiId);
-  const functionId = randomId();
+  const functionId = `f${randomId().slice(1)}`;
   const fn = buildFunction(input, ctx, apiId, functionId);
   ctx.store.set(fnKey(apiId, functionId), fn);
   return { functionConfiguration: fnView(fn) };

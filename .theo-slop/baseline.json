@@ -1,0 +1,149 @@
+{
+  "base": "6a67598ef0f7f09721ad0279278015f2081b39fb",
+  "command": "bun test",
+  "environment": "Debian 13 Linux x86_64, 4 CPU quota, Bun 1.5.0 (9749a871a), bun install --frozen-lockfile, OpenJDK 21.0.13 runtime with no javac on PATH",
+  "method": "Ten sequential fresh processes from repository root. Python time.monotonic_ns around subprocess.run including startup and shutdown with combined output redirected to files. Shared VM also ran audit probes and a separate control during the series.",
+  "runs": [
+    {
+      "run": 1,
+      "wall_seconds": 93.74911399,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 2,
+      "wall_seconds": 93.60534059,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 3,
+      "wall_seconds": 94.687067892,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 4,
+      "wall_seconds": 95.141750539,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 5,
+      "wall_seconds": 94.780965612,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 6,
+      "wall_seconds": 96.096487617,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 7,
+      "wall_seconds": 94.851338181,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 8,
+      "wall_seconds": 94.623390013,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 9,
+      "wall_seconds": 94.036915701,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    },
+    {
+      "run": 10,
+      "wall_seconds": 93.04756938,
+      "exit_code": 1,
+      "tests": 4656,
+      "files": 585,
+      "passed": 4572,
+      "skipped": 83,
+      "failed": 1,
+      "assertions": 18644,
+      "failure": "T01"
+    }
+  ],
+  "wall_seconds": {
+    "min": 93.04756938,
+    "median": 94.65522895250001,
+    "mean": 94.461993952,
+    "max": 96.096487617
+  },
+  "flakes": [],
+  "analysis": "The multisets of pass, skip and failure labels matched across all ten runs after stripping timings. No intermittent failures observed. Counts use Bun summaries because failure and skip lines repeat in the recap. Runtime-dependent early returns can count as passes.",
+  "persistent_failure": "T01: test/e2e/lambda-runtime-java.test.ts:54 beforeAll, unnamed failure. Bun.spawnSync could not find javac (ENOENT) after the java probe succeeded.",
+  "control_method": "Outside the ten repetitions, prepend the matching OpenJDK 21.0.13 JDK bin directory to PATH. The isolated Java test passed with four assertions. The full suite changed only the Java outcome.",
+  "control": {
+    "run": "JDK control",
+    "wall_seconds": 95.437969394,
+    "exit_code": 0,
+    "tests": 4656,
+    "files": 585,
+    "passed": 4573,
+    "skipped": 83,
+    "failed": 0,
+    "assertions": 18648
+  }
+}

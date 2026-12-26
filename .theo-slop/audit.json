@@ -1,0 +1,160 @@
+{
+  "base": "6a67598ef0f7f09721ad0279278015f2081b39fb",
+  "stage": 1,
+  "status": "Pending independent verification",
+  "finding_count": 11,
+  "findings": [
+    {
+      "id": "R01",
+      "category": "bug",
+      "severity": "medium",
+      "title": "Ephemeral listeners return SQS queue URLs on port zero",
+      "locations": [
+        "apps/server/src/services/_endpoint.ts:1-2",
+        "apps/server/src/services/sqs.ts:361",
+        "apps/server/src/server.ts:347-350",
+        "README.md:90"
+      ],
+      "reproduce": "Set BUNSAI_PORT=0, call createBunsaiServers({port:0}), then send CreateQueue for probe through the SQS SDK at server.url in us-east-1 with local test credentials.",
+      "observed": "The listener was http://127.0.0.1:43821/ and QueueUrl was http://localhost:0/000000000000/probe. The helper uses the requested port before OS allocation. SNS and CloudFormation share the helper.",
+      "verify": "Compare QueueUrl.port to the actual server port for ephemeral and fixed listeners. Keep port selection per server."
+    },
+    {
+      "id": "R02",
+      "category": "bug",
+      "severity": "medium",
+      "title": "Overview cards double-count shared names and ignore scope",
+      "locations": [
+        "apps/server/src/management/api.ts:122-132",
+        "apps/dashboard/src/aggregateServices.ts:10-21",
+        "apps/dashboard/src/Overview.tsx:199-216",
+        "apps/dashboard/src/Overview.tsx:305-313"
+      ],
+      "reproduce": "Use recordLog on createBunsaiApp to add one S3 and one SQS request for account 000000000000 in us-east-1. Read GET /__bunsai/services and render Overview with those rows and log entries. Switch to us-west-1.",
+      "observed": "Both S3 registrations report one call. The rendered S3 card showed 2 in both regions. SQS showed 1 in both. The server already counts by name. Overview computes scoped perSvc.calls but only consumes perSvc.errs.",
+      "verify": "Check one recent call per service in the original scope and zero in the empty scope. Evaluate using the existing scoped counter. The aggregate helper unit test uses different totals on duplicate rows."
+    },
+    {
+      "id": "R03",
+      "category": "bug",
+      "severity": "medium",
+      "title": "Glue workflow reads ignore started and stopped runs",
+      "locations": [
+        "apps/server/src/services/glue.ts:4632-4661",
+        "apps/server/src/services/glue.ts:4680-4687",
+        "apps/server/src/services/glue.ts:5597-5615",
+        "apps/server/src/services/glue.ts:5717-5732",
+        "test/e2e/glue-18.test.ts:83-97"
+      ],
+      "reproduce": "With startApp and GlueClient, create workflow, start it, list runs and get the returned RunId. Stop that run and repeat both reads.",
+      "observed": "Both lists were empty and both gets reported COMPLETED. Stop returned HTTP 200. Start stores RUNNING under workflowRunPrefix but neither read consumes it and Stop never updates it. The lifecycle test checks only the ID and successful stop.",
+      "verify": "Verify the run is discoverable and changes state coherently. Check the synthetic unknown-run expectation in glue-13 before changing fallback behavior."
+    },
+    {
+      "id": "R04",
+      "category": "bug",
+      "severity": "medium",
+      "title": "Distinct Glue workflow property keys collide",
+      "locations": [
+        "apps/server/src/services/glue.ts:4675-4677",
+        "apps/server/src/services/glue.ts:5110-5112"
+      ],
+      "reproduce": "Create workflows foo:bar and foo. PutWorkflowRunProperties on (foo:bar, baz) with MyProp=MyValue. GetWorkflowRunProperties on (foo, bar:baz).",
+      "observed": "The SDK accepted both pairs. Reading the unwritten pair returned MyProp=MyValue because both keys end in foo:bar:baz. These are caller-provided run IDs as accepted by the emulator.",
+      "verify": "Verify pair isolation in both directions. Use an unambiguous tuple representation and consider existing snapshots."
+    },
+    {
+      "id": "R05",
+      "category": "bug",
+      "severity": "medium",
+      "title": "Glue run properties survive workflow deletion and recreation",
+      "locations": [
+        "apps/server/src/services/glue.ts:3547-3563",
+        "apps/server/src/services/glue.ts:4663-4677",
+        "apps/server/src/services/glue.ts:5092-5113"
+      ],
+      "reproduce": "Create wf_16, put MyProp=MyValue for run-abc, delete and recreate wf_16. Read the old run properties through the SDK.",
+      "observed": "MyProp=MyValue was still returned. Delete removes only the workflow record. Reads do not check run ownership or existence.",
+      "verify": "Check intended history retention before changing behavior. Verify a recreated workflow does not inherit prior properties and deletion preserves other workflows."
+    },
+    {
+      "id": "T01",
+      "category": "test_fixture",
+      "severity": "medium",
+      "title": "Java fixture checks the runtime but requires a compiler",
+      "locations": [
+        "test/e2e/lambda-runtime-java.test.ts:42-79",
+        "apps/server/src/services/lambda/runtime/adapters/java.ts:260-267"
+      ],
+      "reproduce": "Run bun test with java 21 and zip on PATH but without javac. Repeat with the matching JDK.",
+      "observed": "The host probe succeeds and Bun.spawnSync throws ENOENT before exitCode can be inspected. The isolated JDK test passes with four assertions. See baseline.json for full-suite runs.",
+      "verify": "Probe javac and zip separately. Report an explicit skip for absent prerequisites and fail if compilation or packaging unexpectedly fails when present."
+    },
+    {
+      "id": "T02",
+      "category": "duplicate_test",
+      "severity": "low",
+      "title": "Two KMS tests exercise the same round trip",
+      "locations": [
+        "test/e2e/kms-fidelity.test.ts:121-139",
+        "test/e2e/kms-ops.test.ts:162-180"
+      ],
+      "reproduce": "Compare the callback bodies and the local kms factories in the two files.",
+      "observed": "The callback text matches after whitespace normalization. Both use startApp with the same client configuration, create a key, request 32 bytes without plaintext and check the same three results.",
+      "verify": "Keep one round trip or give one case distinct coverage. Verify no later case depends on the extra key."
+    },
+    {
+      "id": "T03",
+      "category": "vacuous_assertion",
+      "severity": "low",
+      "title": "SQS cleanup always asserts true",
+      "locations": ["test/e2e/sqs-con2011.test.ts:278-307"],
+      "reproduce": "Inspect the cleanup test when no prefix returns a URL.",
+      "observed": "No delete runs in that case and expect(true).toBe(true) passes. The assertion also cannot detect an ineffective successful deletion. SDK exceptions still fail the test.",
+      "verify": "Preserve cleanup as a fixture or assert absence of the exact queue names after deletion. Do not drop side effects solely because the assertion is constant."
+    },
+    {
+      "id": "T04",
+      "category": "avoidable_wait",
+      "severity": "medium",
+      "title": "MediaConvert waits 31 seconds for a clock comparison",
+      "locations": [
+        "test/e2e/mediaconvert.test.ts:222-239",
+        "apps/server/src/services/mediaconvert.ts:127",
+        "apps/server/src/services/mediaconvert.ts:273-279",
+        "apps/server/src/services/mediaconvert.ts:802-813"
+      ],
+      "reproduce": "In an isolated SDK probe using startApp, set Date.now relative to the returned job creation timestamp at 0, 29 and 30 seconds. Restore it in finally.",
+      "observed": "GetJob returned SUBMITTED, PROGRESSING and COMPLETE. CancelJob then returned ConflictException (409). The entire probe took 58.540199 ms. No background completion event is required.",
+      "verify": "Advance an isolated clock while retaining both completion and rejection checks. Simply removing the wait would exercise the wrong state."
+    },
+    {
+      "id": "T05",
+      "category": "avoidable_wait",
+      "severity": "low",
+      "title": "SNS filter checks incur six empty long polls",
+      "locations": [
+        "test/e2e/sns-filter-policy.test.ts:40-62",
+        "apps/server/src/services/sns.ts:466",
+        "apps/server/src/services/sns.ts:652-672",
+        "apps/server/src/services/sqs.ts:667-680"
+      ],
+      "reproduce": "Trace the drain calls at lines 131, 163, 194, 224, 263 and 264 after awaited publishes.",
+      "observed": "Each loop ends with an empty one-second receive. Publish awaits fanout which awaits delivery. The five filter cases took about six seconds in CI.",
+      "verify": "Use WaitTimeSeconds=0 for these drains. Recheck both matching and nonmatching bodies. Leave the dedicated SQS long-poll tests intact."
+    },
+    {
+      "id": "T06",
+      "category": "incomplete_test",
+      "severity": "low",
+      "title": "Glue round-trip test never reads the property",
+      "locations": [
+        "test/e2e/glue-16.test.ts:131-141",
+        "test/e2e/glue-13.test.ts:65-71"
+      ],
+      "reproduce": "Trace the test named PutWorkflowRunProperties -> GetWorkflowRunProperties round-trip. Repeat the write and issue the missing Get through startApp.",
+      "observed": "The test ends after Put. The other file checks only the type for a different pair. An independent Get for wf_16 and run-abc returned MyProp=MyValue.",
+      "verify": "Assert the returned property value for the same workflow and run. A successful no-op write should fail this test."
+    }
+  ]
+}

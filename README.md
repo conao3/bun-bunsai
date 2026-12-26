@@ -26,7 +26,7 @@ The name `bunsai` plays on `Bun` and _bonsai_ (盆栽), cultivating a miniature 
 
 `bunsai` reads the same service definitions the AWS SDK ships internally (botocore `service-2.json` / Smithy models) and drives all protocol encoding/decoding from that model data, so adding or extending a service is a matter of writing handlers, not hand-rolling wire formats.
 
-> **Status:** **146 AWS services** across all 5 AWS wire protocols. **144 of 146 services at 100% modeled-operation coverage**, with 150+ parity fixtures verified against real AWS and 3 validation layers (e2e / conformance / parity). See [STATUS.md](./STATUS.md) for the live coverage table.
+> **Status:** **146 AWS services** across all 5 AWS wire protocols. **146 of 146 services at 100% modeled-operation coverage**, with 150+ parity fixtures verified against real AWS and 3 validation layers (e2e / conformance / parity). See [STATUS.md](./STATUS.md) for the live coverage table.
 
 ## Quick Start
 

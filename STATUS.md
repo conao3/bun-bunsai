@@ -8,8 +8,8 @@
 | ------------------------ | --------------------------------------------- |
 | Services registered      | **146**                                       |
 | Wire protocols           | **5** (ec2, json, query, rest-json, rest-xml) |
-| Services at 100%         | **144 / 146**                                 |
-| Unimplemented operations | **144**                                       |
+| Services at 100%         | **146 / 146**                                 |
+| Unimplemented operations | **0**                                         |
 | E2E test files           | **550**                                       |
 | Scenario test files      | **40**                                        |
 
@@ -51,7 +51,7 @@ Sorted by total modeled operations (descending). `impl/total` counts handler ent
 | iotsitewise              | rest-json | 104/104 | 1         |
 | apigatewayv2             | rest-json | 103/103 | 2         |
 | config                   | json      | 97/97   | 1         |
-| s3control                | rest-xml  | 3/97    | 1         |
+| s3control                | rest-xml  | 97/97   | 1         |
 | storagegateway           | json      | 96/96   | 1         |
 | networkmanager           | rest-json | 95/95   | 1         |
 | greengrass               | rest-json | 92/92   | 1         |
@@ -97,7 +97,7 @@ Sorted by total modeled operations (descending). `impl/total` counts handler ent
 | kms                      | json      | 54/54   | 6         |
 | datasync                 | json      | 53/53   | 1         |
 | elbv2                    | query     | 51/51   | 2         |
-| es                       | rest-json | 1/51    | 1         |
+| es                       | rest-json | 51/51   | 1         |
 | codeartifact             | rest-json | 48/48   | 1         |
 | fsx                      | json      | 48/48   | 1         |
 | mediatailor              | rest-json | 48/48   | 1         |

@@ -222,7 +222,8 @@ const labelValues = (
     const seg = tmplParts[i];
     const greedy = seg.match(/^\{(.+)\+\}$/);
     if (greedy !== null) {
-      const rest = pathParts.slice(i).join("/");
+      const suffix = tmplParts.length - i - 1;
+      const rest = pathParts.slice(i, pathParts.length - suffix).join("/");
       out[greedy[1]] = decodeURIComponent(rest);
       break;
     }

@@ -1,4 +1,9 @@
-import type { ParsedRequest, Protocol, ServiceDefinition } from "./types.ts";
+import type {
+  ParsedRequest,
+  Protocol,
+  ServiceDefinition,
+  ServiceModel,
+} from "./types.ts";
 
 const defaultAccount = "000000000000" as const;
 const defaultRegion = "us-east-1" as const;
@@ -161,4 +166,45 @@ export const buildParsedRequest = (
     protocol,
     target: route.target,
   };
+};
+
+type Route = { method: string; pattern: RegExp; name: string };
+const restRoutes = new WeakMap<ServiceModel, Route[]>();
+
+export const resolveRestOperation = (
+  req: ParsedRequest,
+  model?: ServiceModel,
+): string | undefined => {
+  if (!model) return undefined;
+  let routes = restRoutes.get(model);
+  if (!routes) {
+    routes = [];
+    // Match literal suffixes before a terminal greedy label.
+    const operations = Object.values(model.operations).sort(
+      (a, b) =>
+        (b.http?.requestUri?.length ?? 0) - (a.http?.requestUri?.length ?? 0),
+    );
+    for (const { name, http } of operations) {
+      if (!http?.method || !http.requestUri) continue;
+      const path = http.requestUri
+        .split("/")
+        .map((part) =>
+          part.endsWith("+}")
+            ? ".+"
+            : part.startsWith("{")
+              ? "[^/]+"
+              : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        )
+        .join("/");
+      routes.push({
+        name,
+        method: http.method,
+        pattern: new RegExp(`^${path.replace(/\/$/, "")}/?$`),
+      });
+    }
+    restRoutes.set(model, routes);
+  }
+  return routes.find(
+    (route) => route.method === req.method && route.pattern.test(req.path),
+  )?.name;
 };

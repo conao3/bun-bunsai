@@ -12,7 +12,7 @@ import { recordManagementEvent } from "./services/cloudtrail.ts";
 import type { Protocol } from "./core/types.ts";
 import { createSnapshotRegistry, handleManagement } from "./management/api.ts";
 import { findService } from "./services/index.ts";
-import { virtualHostBucket } from "./services/s3.ts";
+import s3, { virtualHostBucket } from "./services/s3.ts";
 import { handleCognitoDiscovery } from "./services/cognito-idp.ts";
 import { handleExecuteApi } from "./services/apigateway.ts";
 import serverPkg from "../package.json" with { type: "json" };
@@ -187,7 +187,7 @@ export function createBunsaiApp(options?: {
       });
     }
 
-    if (route.service === "s3") {
+    if (service === s3) {
       const bucket = virtualHostBucket(req.headers.get("host"));
       if (bucket !== undefined) {
         url.pathname = `/${bucket}${url.pathname === "/" ? "" : url.pathname}`;

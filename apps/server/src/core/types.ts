@@ -194,7 +194,10 @@ export type ServiceDefinition = {
     path: string;
   }) => Protocol;
   operations: Record<string, OperationHandler>;
-  resolveOperation?: (req: ParsedRequest) => string | undefined;
+  resolveOperation?: (
+    req: ParsedRequest,
+    model?: ServiceModel,
+  ) => string | undefined;
   model?: ServiceModel | LazyServiceModel;
   matches?: (req: ParsedRequest) => boolean;
   xmlErrorRoot?: string;

@@ -29,9 +29,10 @@ const isAwsError = (value: unknown): value is AwsError =>
 const resolveOperationName = (
   service: ServiceDefinition,
   req: ParsedRequest,
+  model?: ServiceModel,
 ): string | undefined => {
   if (service.resolveOperation !== undefined) {
-    return service.resolveOperation(req);
+    return service.resolveOperation(req, model);
   }
   if (req.target !== undefined) {
     const parts = req.target.split(".");
@@ -131,7 +132,7 @@ export const dispatch = async (
 
   let operation: string | undefined;
   try {
-    operation = resolveOperationName(service, req);
+    operation = resolveOperationName(service, req, model);
   } catch (caught) {
     return failFrom(caught, "Unknown");
   }

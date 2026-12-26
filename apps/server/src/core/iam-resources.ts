@@ -53,6 +53,23 @@ function s3Permissions(
   return permissions;
 }
 
+// Match the same complete statements as the DynamoDB handler.
+function partiQLTarget(statement: string) {
+  const match =
+    /^(SELECT)\s+.*?\s+FROM\s+"?([^"\s]+)"?(?:\s+WHERE\s+.+)?$/is.exec(
+      statement.trim(),
+    ) ??
+    /^(INSERT)\s+INTO\s+"?([^"\s]+)/i.exec(statement.trim()) ??
+    /^(UPDATE)\s+"?([^"\s]+)/i.exec(statement.trim()) ??
+    /^(DELETE)\s+FROM\s+"?([^"\s]+)/i.exec(statement.trim());
+  if (!match) return;
+  const verb = match[1].toLowerCase();
+  return {
+    action: "PartiQL" + verb[0].toUpperCase() + verb.slice(1),
+    name: match[2],
+  };
+}
+
 export function requiredPermissions(
   store: ScopedStore,
   req: ParsedRequest,
@@ -79,28 +96,56 @@ export function requiredPermissions(
       break;
     }
     case "dynamodb": {
-      const table = (name: string) => prefix + "table/" + name;
-      const resources: string[] = [];
-      if (typeof input.TableName === "string")
-        resources.push(table(input.TableName));
-      if (typeof input.ResourceArn === "string")
-        resources.push(input.ResourceArn);
-      if (input.RequestItems)
-        resources.push(...Object.keys(input.RequestItems).map(table));
-      if (Array.isArray(input.TransactItems)) {
-        for (const item of input.TransactItems)
-          for (const value of Object.values(
-            item as Record<string, { TableName: string }>,
-          ))
-            resources.push(table(value.TableName));
-      }
-      if (resources.length)
-        return resources.map((resource) => ({
-          action,
+      // Handlers accept a name or an ARN and always use the local table.
+      const table = (name: string, tableAction = op) => {
+        const resource = prefix + "table/" + name.replace(/^.*?:table\//, "");
+        return {
+          action: "dynamodb:" + tableAction,
           resource,
           policy: store.get<{ Policy: string }>("resource-policy:" + resource)
             ?.Policy,
-        }));
+        };
+      };
+      const permissions: Permission[] = [];
+      for (const field of [
+        "TableName",
+        "TableArn",
+        "SourceTableName",
+        "ResourceArn",
+      ]) {
+        const name = input[field];
+        if (typeof name === "string") permissions.push(table(name));
+      }
+      if (input.RequestItems)
+        permissions.push(
+          ...Object.keys(input.RequestItems).map((name) => table(name)),
+        );
+      if (Array.isArray(input.TransactItems)) {
+        for (const item of input.TransactItems)
+          for (const [kind, value] of Object.entries(
+            item as Record<string, { TableName: string }>,
+          ))
+            permissions.push(
+              table(
+                value.TableName,
+                kind === "ConditionCheck"
+                  ? "ConditionCheckItem"
+                  : kind + "Item",
+              ),
+            );
+      }
+      for (const { Statement } of [
+        input,
+        ...((input.Statements ?? input.TransactStatements ?? []) as Record<
+          string,
+          unknown
+        >[]),
+      ]) {
+        const target =
+          typeof Statement === "string" && partiQLTarget(Statement);
+        if (target) permissions.push(table(target.name, target.action));
+      }
+      if (permissions.length) return permissions;
       break;
     }
     case "sns":
@@ -151,20 +196,26 @@ export function requiredPermissions(
       if (key) return [{ action, resource: key.Arn, policy: key.Policy }];
       break;
     }
-    case "ssm":
-      if (typeof input.Name === "string" && op.includes("Parameter"))
-        return [
-          {
-            action,
-            resource: prefix + "parameter/" + input.Name.replace(/^\//, ""),
-          },
-        ];
+    case "ssm": {
+      if (!op.includes("Parameter")) break;
+      const parameter = (name: string) => ({
+        action,
+        resource: prefix + "parameter/" + name.replace(/^\//, ""),
+      });
+      if (typeof input.Path === "string")
+        return [parameter(input.Path.replace(/\/$/, ""))];
+      const names = Array.isArray(input.Names) ? input.Names : [input.Name];
+      const permissions = names
+        .filter((name) => typeof name === "string")
+        // A version or label selector is not part of the parameter ARN.
+        .map((name) => parameter(name.replace(/:[^:]+$/, "")));
+      if (permissions.length) return permissions;
       break;
+    }
     case "lambda":
       if (typeof input.FunctionName === "string") {
-        const name = input.FunctionName.split(":function:")
-          .at(-1)!
-          .split(":")[0];
+        // Use the segment that the Lambda handler resolves.
+        const name = input.FunctionName.split(":").at(-1)!;
         return [
           {
             action: op === "Invoke" ? "lambda:InvokeFunction" : action,

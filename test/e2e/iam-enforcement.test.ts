@@ -4,7 +4,20 @@ import {
   DescribeTableCommand,
   PutResourcePolicyCommand,
   DeleteTableCommand,
+  DescribeContinuousBackupsCommand,
+  ExecuteStatementCommand,
+  BatchExecuteStatementCommand,
+  ExecuteTransactionCommand,
+  TransactWriteItemsCommand,
 } from "@aws-sdk/client-dynamodb";
+import {
+  SSMClient,
+  PutParameterCommand,
+  GetParameterCommand,
+  GetParametersCommand,
+  GetParametersByPathCommand,
+  DeleteParametersCommand,
+} from "@aws-sdk/client-ssm";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { afterEach, beforeEach, expect, test } from "bun:test";
@@ -29,6 +42,7 @@ import {
   GetObjectCommand,
   ListBucketsCommand,
 } from "@aws-sdk/client-s3";
+import { LambdaClient, GetFunctionCommand } from "@aws-sdk/client-lambda";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { startApp } from "./harness.ts";
 
@@ -308,4 +322,139 @@ test("DynamoDB table policies apply to signed JSON operations before mutation", 
   expect(
     (await db.send(new DescribeTableCommand({ TableName }))).Table?.TableName,
   ).toBe(TableName);
+});
+
+test("DynamoDB denies cover table ARNs, PartiQL and transactions", async () => {
+  const table = "arn:aws:dynamodb:us-east-1:000000000000:table/";
+  const { config, credentials } = await setup([
+    grant,
+    { Effect: "Deny", Action: "*", Resource: table + "orders" },
+    {
+      Effect: "Deny",
+      Action: ["dynamodb:PartiQLDelete", "dynamodb:DeleteItem"],
+      Resource: table + "notes",
+    },
+  ]);
+  const db = new DynamoDBClient({ ...config, credentials });
+  for (const TableName of ["orders", "notes"])
+    await db.send(
+      new CreateTableCommand({
+        TableName,
+        AttributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
+        KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+        BillingMode: "PAY_PER_REQUEST",
+      }),
+    );
+  Bun.env.BUNSAI_ENFORCE_IAM = "1";
+  const select = (name: string) => ({ Statement: `SELECT * FROM "${name}"` });
+  await expect(
+    db.send(
+      new DescribeContinuousBackupsCommand({ TableName: table + "orders" }),
+    ),
+  ).rejects.toMatchObject(denied);
+  for (const Statement of [
+    select("orders").Statement,
+    "SELECT id FROM notes FROM orders",
+    `INSERT INTO "orders" VALUE {'id': '1'}`,
+    `UPDATE "orders" SET a = 1 WHERE id = '1'`,
+    `DELETE FROM "orders" WHERE id = '1'`,
+    `DELETE FROM "notes" WHERE id = '1'`,
+  ])
+    await expect(
+      db.send(new ExecuteStatementCommand({ Statement })),
+    ).rejects.toMatchObject(denied);
+  await expect(
+    db.send(
+      new BatchExecuteStatementCommand({
+        Statements: [select("notes"), select("orders")],
+      }),
+    ),
+  ).rejects.toMatchObject(denied);
+  await expect(
+    db.send(
+      new ExecuteTransactionCommand({
+        TransactStatements: [select("notes"), select("orders")],
+      }),
+    ),
+  ).rejects.toMatchObject(denied);
+  const id = { id: { S: "1" } };
+  await db.send(
+    new TransactWriteItemsCommand({
+      TransactItems: [{ Put: { TableName: "notes", Item: id } }],
+    }),
+  );
+  await expect(
+    db.send(
+      new TransactWriteItemsCommand({
+        TransactItems: [{ Delete: { TableName: "notes", Key: id } }],
+      }),
+    ),
+  ).rejects.toMatchObject(denied);
+  expect(
+    (await db.send(new ExecuteStatementCommand(select("notes")))).Items,
+  ).toEqual([id]);
+});
+
+test("SSM denies cover selectors, batches and paths", async () => {
+  const { config, credentials } = await setup([
+    grant,
+    {
+      Effect: "Deny",
+      Action: "ssm:*",
+      Resource: [
+        "arn:aws:ssm:*:*:parameter/secret",
+        "arn:aws:ssm:*:*:parameter/secret/key",
+      ],
+    },
+  ]);
+  const ssm = new SSMClient({ ...config, credentials });
+  for (const Name of ["/secret/key", "/public/key"])
+    await ssm.send(
+      new PutParameterCommand({ Name, Value: "value", Type: "String" }),
+    );
+  Bun.env.BUNSAI_ENFORCE_IAM = "1";
+  const Names = ["/public/key", "/secret/key"];
+  await expect(
+    ssm.send(new GetParameterCommand({ Name: "/secret/key:1" })),
+  ).rejects.toMatchObject(denied);
+  await expect(
+    ssm.send(new GetParametersCommand({ Names })),
+  ).rejects.toMatchObject(denied);
+  await expect(
+    ssm.send(new DeleteParametersCommand({ Names })),
+  ).rejects.toMatchObject(denied);
+  for (const Path of ["/secret", "/secret/"])
+    await expect(
+      ssm.send(new GetParametersByPathCommand({ Path })),
+    ).rejects.toMatchObject(denied);
+  expect(
+    (await ssm.send(new GetParametersCommand({ Names: ["/public/key:1"] })))
+      .Parameters,
+  ).toHaveLength(1);
+  expect(
+    (await ssm.send(new GetParametersByPathCommand({ Path: "/public" })))
+      .Parameters,
+  ).toHaveLength(1);
+});
+
+test("Lambda denies cover every name form that the handler resolves", async () => {
+  const { config, credentials } = await setup([
+    grant,
+    {
+      Effect: "Deny",
+      Action: "lambda:*",
+      Resource: "arn:aws:lambda:*:*:function:orders",
+    },
+  ]);
+  const lambda = new LambdaClient({ ...config, credentials });
+  Bun.env.BUNSAI_ENFORCE_IAM = "1";
+  for (const FunctionName of [
+    "orders",
+    "000000000000:function:orders",
+    "arn:aws:lambda:us-east-1:000000000000:function:orders",
+    "other:orders",
+  ])
+    await expect(
+      lambda.send(new GetFunctionCommand({ FunctionName })),
+    ).rejects.toMatchObject(denied);
 });

@@ -63,12 +63,19 @@ function matches(pattern: string, value: string) {
   return p === pattern.length;
 }
 
-function principalMatches(principal: unknown, arn: string) {
+function principalMatches(principal: unknown, arn: string, deny: boolean) {
   const aws =
     typeof principal === "object" && principal !== null
       ? (principal as { AWS?: unknown }).AWS
       : principal;
-  return array(aws).some((p) => p === "*" || p === arn);
+  // An account principal denies its users, but only delegates grants to IAM.
+  const account = arn.split(":")[4];
+  return array(aws).some(
+    (p) =>
+      p === "*" ||
+      p === arn ||
+      (deny && (p === account || p === `arn:aws:iam::${account}:root`)),
+  );
 }
 
 export type Permission = { action: string; resource: string; policy?: string };
@@ -95,7 +102,7 @@ function evaluate(
     if (s.Condition !== undefined && !deny) continue;
     if (
       s.Principal !== undefined &&
-      !principalMatches(s.Principal, identity.arn)
+      !principalMatches(s.Principal, identity.arn, deny)
     )
       continue;
     if (resourceBased && s.Principal === undefined && !deny) continue;

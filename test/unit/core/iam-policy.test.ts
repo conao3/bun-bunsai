@@ -87,3 +87,23 @@ test("group inline deny overrides a matching resource grant until removed", () =
   user.iam.delete("groupmember/staff/sam");
   expect(permitted(user, [request])).toBe(true);
 });
+
+test("account principals deny their users without granting them access", () => {
+  const user = principal();
+  const request = (AWS: string, Effect: string) => ({
+    ...read,
+    policy: JSON.stringify({
+      Statement: { ...grant, Effect, Principal: { AWS } },
+    }),
+  });
+  const accounts = ["000000000000", "arn:aws:iam::000000000000:root"];
+  for (const account of accounts)
+    expect(permitted(user, [request(account, "Allow")])).toBe(false);
+  user.iam.set("userpolicy/sam/all", {
+    PolicyDocument: JSON.stringify({ Statement: grant }),
+  });
+  for (const account of accounts)
+    expect(permitted(user, [request(account, "Deny")])).toBe(false);
+  for (const account of ["111111111111", "arn:aws:iam::111111111111:root"])
+    expect(permitted(user, [request(account, "Deny")])).toBe(true);
+});

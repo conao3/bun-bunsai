@@ -276,24 +276,21 @@ export function createBunsaiServers(options: {
   const app = createBunsaiApp({
     gatewayPort: () => server.port ?? options.port,
   });
+  const hostname = options.hostname || "127.0.0.1";
   const development = options.hmr ? { hmr: true } : false;
 
   const server: Bun.Server<undefined> =
     options.dashboard === undefined
       ? Bun.serve({
           port: options.port,
-          ...(options.hostname !== undefined
-            ? { hostname: options.hostname }
-            : {}),
+          hostname,
           idleTimeout: 0,
           development,
           fetch: app.unifiedFetch,
         })
       : Bun.serve({
           port: options.port,
-          ...(options.hostname !== undefined
-            ? { hostname: options.hostname }
-            : {}),
+          hostname,
           idleTimeout: 0,
           development,
           routes: { "/__dashboard/*": options.dashboard },

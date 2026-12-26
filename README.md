@@ -85,12 +85,14 @@ Visiting `http://localhost:4566/` in a browser redirects to `/__dashboard/`. Any
 
 Override the listen address with an environment variable or a CLI option:
 
-| Variable      | CLI option | Default        | Description                         |
-| ------------- | ---------- | -------------- | ----------------------------------- |
-| `BUNSAI_PORT` | `--port`   | `4566`         | Listen port (`0` picks a free port) |
-| `BUNSAI_HOST` | `--host`   | all interfaces | Listen hostname or address          |
+| Variable      | CLI option | Default     | Description                         |
+| ------------- | ---------- | ----------- | ----------------------------------- |
+| `BUNSAI_PORT` | `--port`   | `4566`      | Listen port (`0` picks a free port) |
+| `BUNSAI_HOST` | `--host`   | `127.0.0.1` | Listen hostname or address          |
 
-The CLI options apply to `bunx @conao3/bunsai` and `bun apps/server/src/cli.ts`; the single binary reads the environment variables. bunsai has no access control and runs Lambda code with its own privileges, so set `BUNSAI_HOST=127.0.0.1` when other machines can reach the host.
+The CLI options apply to `bunx @conao3/bunsai` and `bun apps/server/src/cli.ts`; the single binary reads the environment variables.
+
+By default, bunsai listens only on the local machine. To listen on all IPv4 interfaces, set `BUNSAI_HOST=0.0.0.0` or pass `--host 0.0.0.0`. Only do this on a trusted network because bunsai has no access control and runs Lambda code with its own privileges.
 
 ## Performance
 

@@ -4,7 +4,7 @@ Usage: bunsai [options]
 
 Options:
   --port <n>       listen port for AWS gateway + dashboard (default 4566, env BUNSAI_PORT)
-  --host <name>    listen hostname or address (default all interfaces, env BUNSAI_HOST)
+  --host <name>    listen hostname or address (default 127.0.0.1, env BUNSAI_HOST)
   -v, --version    print version and exit
   -h, --help       show this help
 `;

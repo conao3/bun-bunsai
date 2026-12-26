@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
+import { parseShapeInput } from "../../../apps/server/src/core/codec/parse.ts";
 import { startApp } from "../../e2e/harness.ts";
 
 const authorization = (service: string): string =>
@@ -174,3 +175,68 @@ test.each(["null", "[]", "{bad", '{"name":5}'])(
     expect(await list.json()).toEqual([]);
   },
 );
+
+test("management writes require a matching or loopback browser origin", async () => {
+  const { uiFetch } = startApp();
+  const path = "/__bunsai/snapshots";
+  const post = (headers: Record<string, string>) =>
+    uiFetch(path, { method: "POST", headers });
+
+  for (const origin of [
+    "https://foreign.test",
+    "http://bunsai.test:8080",
+    "null",
+    "",
+  ]) {
+    expect((await post({ origin })).status).toBe(403);
+  }
+  const list = await uiFetch(path, {
+    headers: { origin: "https://foreign.test" },
+  });
+  expect(await list.json()).toEqual([]);
+
+  expect((await post({})).status).toBe(201);
+  expect((await post({ origin: "http://bunsai.test" })).status).toBe(201);
+  expect(
+    (
+      await post({
+        origin: "https://public.test",
+        "x-forwarded-host": "PUBLIC.test:443",
+      })
+    ).status,
+  ).toBe(201);
+  expect((await post({ origin: "http://localhost:5173" })).status).toBe(201);
+});
+
+test("XML attribute lookup only returns supplied values for reserved names", () => {
+  const attr = (locationName: string) => ({
+    shape: "String",
+    xmlAttribute: true,
+    locationName,
+  });
+  const parse = (bodyText: string) =>
+    parseShapeInput({
+      protocol: "rest-xml",
+      registry: { shapes: { String: { type: "string" } } },
+      shape: {
+        type: "structure",
+        members: {
+          a: attr("__proto__"),
+          b: attr("constructor"),
+          c: attr("toString"),
+        },
+      },
+      method: "PUT",
+      path: "/",
+      query: new URLSearchParams(),
+      headers: new Headers(),
+      bodyText,
+      bodyBytes: new TextEncoder().encode(bodyText),
+    });
+  expect(parse("<root/>")).toEqual({});
+  expect(parse('<root __proto__="1" constructor="2" toString="3"/>')).toEqual({
+    a: "1",
+    b: "2",
+    c: "3",
+  });
+});

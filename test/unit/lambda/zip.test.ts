@@ -110,3 +110,12 @@ test.each(["../outside.js", "lib/../../outside.js", "..\\outside.js"])(
     expect(unzip(makeZip({ [name]: "x" }, 0))).toBeUndefined();
   },
 );
+
+test("reserved file names are ordinary zip entries", () => {
+  const entries = { ["__proto__"]: "a", constructor: "b", toString: "c" };
+  const files = unzip(makeZip(entries, 0))!;
+  expect(Object.getPrototypeOf(files)).toBeNull();
+  for (const [name, value] of Object.entries(entries)) {
+    expect(new TextDecoder().decode(files[name])).toBe(value);
+  }
+});

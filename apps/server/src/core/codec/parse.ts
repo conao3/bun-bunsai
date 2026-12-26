@@ -428,7 +428,7 @@ const unescapeXml = (value: string): string =>
   );
 
 const parseAttrs = (text: string): Record<string, string> => {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   const re = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
   let m: RegExpExecArray | null = re.exec(text);
   while (m !== null) {

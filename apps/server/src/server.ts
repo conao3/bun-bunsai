@@ -34,6 +34,25 @@ const headersToRecord = (headers: Headers): Record<string, string> => {
   return obj;
 };
 
+const allowsManagementOrigin = (req: Request, url: URL): boolean => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return true;
+  const value = req.headers.get("origin");
+  if (value === null) return true;
+  if (!/^https?:\/\/[^/?#@\\,\s]+$/i.test(value)) return false;
+  const origin = URL.parse(value);
+  if (!origin) return false;
+  if (["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname))
+    return true;
+
+  const host = req.headers.get("host") ?? url.host;
+  const forwarded = req.headers.get("x-forwarded-host")?.split(",")[0].trim();
+  return [host, forwarded].some(
+    (candidate) =>
+      candidate &&
+      URL.parse(`${origin.protocol}//${candidate}`)?.host === origin.host,
+  );
+};
+
 const dashboardScreens = [
   "overview",
   "log",
@@ -224,6 +243,8 @@ export function createBunsaiApp(options?: {
 
   const managementFetch = async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
+    if (!allowsManagementOrigin(req, url))
+      return new Response("Forbidden", { status: 403 });
     const managed = await handleManagement(req, url, {
       store,
       log,

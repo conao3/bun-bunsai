@@ -29,7 +29,7 @@ export const unzip = (
   const entryCount = view.getUint16(eocd + 10, true);
   let cursor = view.getUint32(eocd + 16, true);
   const decoder = new TextDecoder();
-  const files: Record<string, Uint8Array> = {};
+  const files: Record<string, Uint8Array> = Object.create(null);
   for (let i = 0; i < entryCount; i++) {
     if (cursor + 46 > bytes.byteLength) return undefined;
     if (view.getUint32(cursor, true) !== CD_SIGNATURE) return undefined;

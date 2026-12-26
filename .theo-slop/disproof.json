@@ -1,0 +1,159 @@
+{
+  "stage": 2,
+  "auditor_commit": "2b8baf3b6f86ddd3532bcd5cfd3f88f89b60c95b",
+  "base": "6a67598ef0f7f09721ad0279278015f2081b39fb",
+  "counts": {
+    "survived": 9,
+    "disproved": 0,
+    "vetoed": 0
+  },
+  "workflow_actions_lock_needed": false,
+  "scope": "The snapshot has 10,040 handlers, 146 bindings and 139 service names. Preserve every route, shape and export. Counts cover audit.json only. The separate benchmark qualifies independently. Exclude the install cache proposal because the local warm-install measurements omit hosted transfer and extraction costs.",
+  "findings": [
+    {
+      "id": "A1",
+      "title": "MediaConvert pagination",
+      "verdict": "survived",
+      "locations": [
+        "apps/server/src/services/mediaconvert.ts:933-941",
+        "apps/server/src/services/mediaconvert.ts:980",
+        "apps/server/models/mediaconvert.json#shapes.StartJobsQueryRequest.members.NextToken"
+      ],
+      "evidence": "The SDK test at mediaconvert.test.ts:317 uses an empty query. I created two distinct jobs through startApp and sent MaxResults 1 twice, feeding the returned MQ== into the second StartJobsQuery. Both result calls returned the same first ID and MQ==. The model explicitly accepts nextToken. The stored query drops it and the result handler supplies undefined. Carry the token through both operations and verify a different final ID with no further token."
+    },
+    {
+      "id": "A2",
+      "title": "Java fixture prerequisites",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/lambda-runtime-java.test.ts:42-67"
+      ],
+      "evidence": "The adapter in lambda/runtime/adapters/java.ts:260 probes Java and its version. With java and zip available but no javac, the unchanged test failed with ENOENT at line 54 before exitCode could be read. Check both build tools before setup and explicitly skip unavailable prerequisites. Preserve real compilation failures, the runtime contract and the 60 second invocation timeout."
+    },
+    {
+      "id": "A3",
+      "title": "Config expression validation",
+      "verdict": "survived",
+      "locations": [
+        "apps/server/src/services/config.ts:1734-1770"
+      ],
+      "evidence": "Direct calls to both operations produced the same required-expression error for missing input, the same SELECT error for INVALID and identical empty results for SELECT id. The two complete validation blocks duplicate both 400 responses. Limit sharing to that private validation. Keep separate operation registrations at config.ts:1907-1908, aggregate input semantics and model validation. The SDK test at config.test.ts:739 expects ValidationException for an empty string before handler validation."
+    },
+    {
+      "id": "A4",
+      "title": "Repeated KMS round trip",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/kms-ops.test.ts:162-180",
+        "test/e2e/kms-fidelity.test.ts:121-139"
+      ],
+      "evidence": "Only the titles differ. Both use a fresh key, the same region and in-process client, a 32-byte request and three identical checks. Removing only kms-ops lines 162-180 in memory left both suites passing. Fidelity pagination creates three keys itself at line 220. Keep the fidelity case and both SDK operations. Remove the now unused ops import only."
+    },
+    {
+      "id": "A5",
+      "title": "SQS cleanup assertion",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/sqs-con2011.test.ts:278-306"
+      ],
+      "evidence": "The awaited SDK calls can fail, but a missing URL skips deletion and the constant assertion cannot detect a successful no-op. ListQueues filters by prefix and DeleteQueue removes the exact store key (sqs.ts:445,494). Retain cleanup and error propagation. Match exact names and check absence after deletion instead of counting a constant as coverage."
+    },
+    {
+      "id": "A6",
+      "title": "MediaConvert completion",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/mediaconvert.test.ts:233",
+        "apps/server/src/services/mediaconvert.ts:127",
+        "apps/server/src/services/mediaconvert.ts:273-278"
+      ],
+      "evidence": "jobStatus reads whole seconds since creation, reaching COMPLETE at 30. Advance 31 seconds after creation. Preserve the COMPLETE assertion and rejected CancelJob. The wait precedes cancellation and no child is running."
+    },
+    {
+      "id": "A7",
+      "title": "SageMaker endpoints",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/sagemaker.test.ts:109,326,340",
+        "apps/server/src/services/sagemaker.ts:1543-1557"
+      ],
+      "evidence": "endpointEffectiveStatus compares whole seconds with a two-second threshold using CreationTime for Creating and LastModifiedTime for Updating. Advance 2500 ms at each of three sites, including readiness before update. Keep both intermediate states and InService checks."
+    },
+    {
+      "id": "A8",
+      "title": "EC2 lifecycle",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/ec2-con1869.test.ts:47,49,72,100,102",
+        "apps/server/src/services/ec2.ts:1233-1251"
+      ],
+      "evidence": "instanceState reads launch, stop and termination timestamps with one-second thresholds. Freeze before launch to keep pending deterministic. Advance 1100 ms at each of five sites. Retain stopped and running filters and the default exclusion versus explicit inclusion of terminated instances."
+    },
+    {
+      "id": "A9",
+      "title": "CodeDeploy status",
+      "verdict": "survived",
+      "locations": [
+        "test/e2e/codedeploy.test.ts:230,259",
+        "apps/server/src/services/codedeploy.ts:141-143"
+      ],
+      "evidence": "computeDeploymentStatus uses elapsed milliseconds and a stoppedAt override. Advance 1500 ms on the first deployment for InProgress and 6000 ms after creating the second for Succeeded. Keep Created, Stopped and both rejected stops. Neither timer belongs to a process being stopped."
+    }
+  ],
+  "checks": "With the repeated KMS case omitted in memory, both KMS files plus Config, SQS con2011 and unified dispatch passed 76 tests and 206 assertions.",
+  "clock_trial": "The four files use the in-process harness. None of the eleven delays keeps a timeout or cancellation victim alive. An in-memory Bun 1.5.0 trial froze time at test entry, replaced just the waits with setSystemTime(Date.now() + delay) and reset time after each test. Together they passed 38 tests and 174 assertions in 0.680 seconds. Scope changes to affected tests and always restore time, including on failure. The 51.5 seconds are explicit delays in the CI test job. Isolated medians from baseline.json do not establish a hosted critical-path saving. No full-suite rerun or workflow change.",
+  "benchmark": {
+    "verdict": "survived",
+    "evidence": "GET /__bunsai/services survived on the populated fixture only. I reran 10wh.md on Bun 1.5.0 with alternating AB and BA order after warmup. All responses matched byte for byte across 12 pairs of three-call batches with 139,000 visible keys and 500 log entries. The geometric mean was 9.666x with a 95% paired log-t lower endpoint of 8.579x. The dispatch test checks only HTTP status. Preserve dashboard api.ts and aggregateServices.ts consumers by keeping registry order, duplicate names, zero counts and call counts. Count visible keys once per request by scope component 3, excluding underscore prefixes exactly as core/state.ts:53-70 does. Keep countResources and enumerateResources exported. No claim for sparse stores.",
+    "pairs_ns_A_B": [
+      [
+        37656787,
+        5036556
+      ],
+      [
+        37622827,
+        4572014
+      ],
+      [
+        37198215,
+        4598804
+      ],
+      [
+        38047758,
+        3191780
+      ],
+      [
+        37162121,
+        4632866
+      ],
+      [
+        37905697,
+        3113825
+      ],
+      [
+        35959781,
+        3853967
+      ],
+      [
+        38749734,
+        3458567
+      ],
+      [
+        37535366,
+        4105811
+      ],
+      [
+        37843876,
+        3244880
+      ],
+      [
+        36703437,
+        4335943
+      ],
+      [
+        38699189,
+        3178752
+      ]
+    ]
+  }
+}

@@ -295,15 +295,20 @@ describe("CON-2011: SQS fidelity gaps", () => {
         "con2011-batch-vis-size",
         "con2011-batch-vis-dup",
       ];
-      for (const name of names) {
-        const url = await client
-          .send(new ListQueuesCommand({ QueueNamePrefix: name }))
-          .then((r) => r.QueueUrls?.[0]);
-        if (url) {
-          await client.send(new DeleteQueueCommand({ QueueUrl: url }));
-        }
+      const listTestQueues = async () => {
+        const { QueueUrls = [] } = await client.send(
+          new ListQueuesCommand({ QueueNamePrefix: "con2011-" }),
+        );
+        return QueueUrls.filter((url) =>
+          names.some((name) => url.endsWith("/" + name)),
+        );
+      };
+      const urls = await listTestQueues();
+      for (const url of urls) {
+        await client.send(new DeleteQueueCommand({ QueueUrl: url }));
       }
-      expect(true).toBe(true);
+      expect(urls).toHaveLength(names.length);
+      expect(await listTestQueues()).toEqual([]);
     });
   });
 });

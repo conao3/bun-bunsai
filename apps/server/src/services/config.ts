@@ -1731,8 +1731,8 @@ const ListResourceEvaluations: OperationHandler = (_input, ctx) => {
   return { ResourceEvaluations: evals };
 };
 
-const SelectResourceConfig: OperationHandler = (input, _ctx) => {
-  const expression = stringOrUndefined(input["Expression"]);
+const validateExpression = (value: unknown): void => {
+  const expression = stringOrUndefined(value);
   if (expression === undefined) {
     throw awsError(
       "InvalidExpressionException",
@@ -1747,25 +1747,15 @@ const SelectResourceConfig: OperationHandler = (input, _ctx) => {
       400,
     );
   }
+};
+
+const SelectResourceConfig: OperationHandler = (input, _ctx) => {
+  validateExpression(input["Expression"]);
   return { Results: [], QueryInfo: { SelectFields: [] }, NextToken: null };
 };
 
 const SelectAggregateResourceConfig: OperationHandler = (input, _ctx) => {
-  const expression = stringOrUndefined(input["Expression"]);
-  if (expression === undefined) {
-    throw awsError(
-      "InvalidExpressionException",
-      "Expression is required.",
-      400,
-    );
-  }
-  if (!/^SELECT\s/i.test(expression)) {
-    throw awsError(
-      "InvalidExpressionException",
-      "Expression must be a valid SELECT query.",
-      400,
-    );
-  }
+  validateExpression(input["Expression"]);
   return { Results: [], QueryInfo: { SelectFields: [] }, NextToken: null };
 };
 

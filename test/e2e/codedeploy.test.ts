@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, setSystemTime, test } from "bun:test";
 import { startApp } from "./harness.ts";
 import {
   AddTagsToOnPremisesInstancesCommand,
@@ -48,14 +48,14 @@ const sampleRevision = {
   },
 };
 
+afterEach(() => setSystemTime());
+
 const { endpoint, requestHandler } = startApp();
 const region = "us-east-1";
 const credentials = { accessKeyId: "test", secretAccessKey: "test" } as const;
 
 const codedeploy = () =>
   new CodeDeployClient({ endpoint, region, credentials, requestHandler });
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test("CodeDeploy application lifecycle", async () => {
   const client = codedeploy();
@@ -197,6 +197,7 @@ test("CodeDeploy deployment group lifecycle", async () => {
 });
 
 test("CodeDeploy deployment lifecycle and stop guard", async () => {
+  setSystemTime(Date.now());
   const client = codedeploy();
   const appName = "bunsai-e2e-app-dep";
   const groupName = "bunsai-e2e-group-dep";
@@ -227,7 +228,7 @@ test("CodeDeploy deployment lifecycle and stop guard", async () => {
   );
   expect(gotCreated.deploymentInfo?.status).toBe("Created");
 
-  await sleep(1500);
+  setSystemTime(Date.now() + 1500);
   const gotInProgress = await client.send(
     new GetDeploymentCommand({ deploymentId }),
   );
@@ -256,7 +257,7 @@ test("CodeDeploy deployment lifecycle and stop guard", async () => {
   );
   const deploymentId2 = dep2.deploymentId!;
 
-  await sleep(6000);
+  setSystemTime(Date.now() + 6000);
   const gotSucceeded = await client.send(
     new GetDeploymentCommand({ deploymentId: deploymentId2 }),
   );

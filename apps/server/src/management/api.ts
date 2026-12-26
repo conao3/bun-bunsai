@@ -2,7 +2,6 @@ import { listLogs, subscribeLog } from "../core/log.ts";
 import type { RequestLog } from "../core/log.ts";
 import { countCallsByService } from "../core/log.ts";
 import {
-  countResources,
   dumpState,
   enumerateResources,
   restoreState,
@@ -120,12 +119,21 @@ export const handleManagement = async (
   }
 
   if (url.pathname === "/__bunsai/services" && req.method === "GET") {
+    const resourceCounts = new Map<string, number>();
+    for (const [scope, bucket] of deps.store.data) {
+      const service = scope.split("/")[2];
+      let count = resourceCounts.get(service) ?? 0;
+      for (const key of bucket.keys()) {
+        if (!key.startsWith("_")) count++;
+      }
+      resourceCounts.set(service, count);
+    }
     return json(
       services.map((service) => ({
         name: service.name,
         protocol: service.protocol,
         status: "available" as const,
-        resourceCount: countResources(deps.store, service.name),
+        resourceCount: resourceCounts.get(service.name) ?? 0,
         callCount: countCallsByService(deps.log, service.name),
       })),
     );

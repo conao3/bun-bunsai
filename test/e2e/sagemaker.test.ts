@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, setSystemTime, test } from "bun:test";
 import { startApp } from "./harness.ts";
 import {
   AddTagsCommand,
@@ -20,6 +20,8 @@ import {
   UpdateEndpointCommand,
 } from "@aws-sdk/client-sagemaker";
 
+afterEach(() => setSystemTime());
+
 const { endpoint, requestHandler } = startApp();
 const region = "us-east-1";
 const credentials = { accessKeyId: "test", secretAccessKey: "test" } as const;
@@ -33,6 +35,7 @@ const sagemaker = () =>
   });
 
 test("SageMaker model and endpoint lifecycle", async () => {
+  setSystemTime(Date.now());
   const client = sagemaker();
   const modelName = "bunsai-e2e-model";
   const configName = "bunsai-e2e-config";
@@ -106,7 +109,7 @@ test("SageMaker model and endpoint lifecycle", async () => {
   );
   expect(describedCreating.EndpointStatus).toBe("Creating");
 
-  await Bun.sleep(2500);
+  setSystemTime(Date.now() + 2500);
 
   const describedInService = await client.send(
     new DescribeEndpointCommand({ EndpointName: endpointName }),
@@ -285,6 +288,7 @@ test("SageMaker delete cleanup — tags removed after DeleteModel", async () => 
 });
 
 test("SageMaker UpdateEndpoint — Updating status transitions to InService", async () => {
+  setSystemTime(Date.now());
   const client = sagemaker();
   const configName = "update-status-config";
   const config2Name = "update-status-config2";
@@ -323,7 +327,7 @@ test("SageMaker UpdateEndpoint — Updating status transitions to InService", as
       EndpointConfigName: configName,
     }),
   );
-  await Bun.sleep(2500);
+  setSystemTime(Date.now() + 2500);
 
   await client.send(
     new UpdateEndpointCommand({
@@ -337,7 +341,7 @@ test("SageMaker UpdateEndpoint — Updating status transitions to InService", as
   );
   expect(updatingStatus.EndpointStatus).toBe("Updating");
 
-  await Bun.sleep(2500);
+  setSystemTime(Date.now() + 2500);
 
   const inServiceStatus = await client.send(
     new DescribeEndpointCommand({ EndpointName: endpointName }),

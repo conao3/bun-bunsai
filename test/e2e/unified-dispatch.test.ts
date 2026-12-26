@@ -1,15 +1,38 @@
 import { expect, test } from "bun:test";
+import { countResources } from "../../apps/server/src/core/state.ts";
+import { services } from "../../apps/server/src/services/index.ts";
 import { createBunsaiApp } from "../../apps/server/src/server.ts";
 
 const app = createBunsaiApp();
 const origin = "http://bunsai.test";
 
 test("management path is dispatched to management API", async () => {
-  const res = await app.unifiedFetch(
+  const management = createBunsaiApp();
+  management.store.data.set(
+    "123456789012/us-east-1/sqs",
+    new Map([
+      ["queue", 1],
+      ["_meta", 2],
+    ]),
+  );
+  management.store.data.set(
+    "123456789012/us-west-2/sqs",
+    new Map([["queue", 3]]),
+  );
+  const res = await management.unifiedFetch(
     new Request(`${origin}/__bunsai/services`),
   );
   expect(res).toBeDefined();
   expect(res!.status).toBe(200);
+  expect(await res!.json()).toEqual(
+    services.map(({ name, protocol }) => ({
+      name,
+      protocol,
+      status: "available",
+      resourceCount: countResources(management.store, name),
+      callCount: 0,
+    })),
+  );
 });
 
 test("AWS request with SigV4 Authorization is dispatched to gateway", async () => {

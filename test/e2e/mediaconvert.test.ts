@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, setSystemTime, test } from "bun:test";
 import { startApp } from "./harness.ts";
 import {
   AssociateCertificateCommand,
@@ -31,6 +31,8 @@ import {
   UpdatePresetCommand,
   UpdateQueueCommand,
 } from "@aws-sdk/client-mediaconvert";
+
+afterEach(() => setSystemTime());
 
 const { endpoint, requestHandler } = startApp();
 const region = "us-east-1";
@@ -220,6 +222,7 @@ test("MediaConvert Job lifecycle: CreateJob → GetJob (SUBMITTED) → CancelJob
 });
 
 test("MediaConvert CancelJob fails on COMPLETE job", async () => {
+  setSystemTime(Date.now());
   const client = mc();
 
   const created = await client.send(
@@ -230,7 +233,7 @@ test("MediaConvert CancelJob fails on COMPLETE job", async () => {
   );
   const id = created.Job!.Id!;
 
-  await Bun.sleep(31_000);
+  setSystemTime(Date.now() + 31_000);
 
   const complete = await client.send(new GetJobCommand({ Id: id }));
   expect(complete.Job?.Status).toBe("COMPLETE");
@@ -339,6 +342,38 @@ test("MC-02 StartJobsQuery/GetJobsQueryResults: Id round-trip and NotFoundExcept
   await expect(
     client.send(new GetJobsQueryResultsCommand({ Id: "nope" })),
   ).rejects.toMatchObject({ $metadata: { httpStatusCode: 404 } });
+});
+
+test("MediaConvert job queries resume from the previous page token", async () => {
+  const client = mc();
+  const file = "s3://my-bucket/query-pages/input.mp4";
+  const ids = [];
+  for (let i = 0; i < 2; i++) {
+    const { Job } = await client.send(
+      new CreateJobCommand({
+        Role: "arn:aws:iam::123456789012:role/MediaConvertRole",
+        Settings: { Inputs: [{ FileInput: file }], OutputGroups: [] },
+      }),
+    );
+    ids.push(Job!.Id!);
+  }
+  const page = async (NextToken?: string) => {
+    const { Id } = await client.send(
+      new StartJobsQueryCommand({
+        FilterList: [{ Key: "fileInput", Values: [file] }],
+        MaxResults: 1,
+        NextToken,
+      }),
+    );
+    return client.send(new GetJobsQueryResultsCommand({ Id }));
+  };
+  const first = await page();
+  expect(first.Jobs).toHaveLength(1);
+  expect(first.NextToken).toBeTruthy();
+  const second = await page(first.NextToken);
+  expect(second.Jobs).toHaveLength(1);
+  expect(second.NextToken).toBeUndefined();
+  expect([first.Jobs![0].Id, second.Jobs![0].Id].sort()).toEqual(ids.sort());
 });
 
 test("MC-03 Certificate ops: Associate/Disassociate state", async () => {

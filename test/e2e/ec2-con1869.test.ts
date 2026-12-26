@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, afterEach, expect, setSystemTime, test } from "bun:test";
 import { startApp } from "./harness.ts";
 import {
   AttachVolumeCommand,
@@ -16,6 +16,8 @@ import {
   TerminateInstancesCommand,
 } from "@aws-sdk/client-ec2";
 
+afterEach(() => setSystemTime());
+
 const { endpoint, requestHandler } = startApp();
 const region = "us-east-1";
 const credentials = { accessKeyId: "test", secretAccessKey: "test" } as const;
@@ -25,6 +27,7 @@ describe("ec2 CON-1869 fidelity gaps", () => {
     new EC2Client({ endpoint, region, credentials, requestHandler });
 
   test("instance lifecycle: state transitions persist in DescribeInstances", async () => {
+    setSystemTime(Date.now());
     const client = ec2();
     const run = await client.send(
       new RunInstancesCommand({
@@ -44,9 +47,9 @@ describe("ec2 CON-1869 fidelity gaps", () => {
     const inst0 = afterRun.Reservations?.[0]?.Instances?.[0];
     expect(inst0?.State?.Name).toBe("pending");
 
-    await Bun.sleep(1100);
+    setSystemTime(Date.now() + 1100);
     await client.send(new StopInstancesCommand({ InstanceIds: [id] }));
-    await Bun.sleep(1100);
+    setSystemTime(Date.now() + 1100);
     const afterStop = await client.send(
       new DescribeInstancesCommand({ InstanceIds: [id] }),
     );
@@ -69,7 +72,7 @@ describe("ec2 CON-1869 fidelity gaps", () => {
       "shutting-down",
     );
 
-    await Bun.sleep(1100);
+    setSystemTime(Date.now() + 1100);
     const defaultList = await client.send(new DescribeInstancesCommand({}));
     const defaultIds = (defaultList.Reservations ?? []).flatMap((r) =>
       (r.Instances ?? []).map((i) => i.InstanceId),
@@ -88,6 +91,7 @@ describe("ec2 CON-1869 fidelity gaps", () => {
   });
 
   test("DescribeInstances filter: instance-state-name", async () => {
+    setSystemTime(Date.now());
     const client = ec2();
     const run = await client.send(
       new RunInstancesCommand({
@@ -97,9 +101,9 @@ describe("ec2 CON-1869 fidelity gaps", () => {
       }),
     );
     const id = run.Instances?.[0]?.InstanceId ?? "";
-    await Bun.sleep(1100);
+    setSystemTime(Date.now() + 1100);
     await client.send(new StopInstancesCommand({ InstanceIds: [id] }));
-    await Bun.sleep(1100);
+    setSystemTime(Date.now() + 1100);
 
     const stoppedList = await client.send(
       new DescribeInstancesCommand({

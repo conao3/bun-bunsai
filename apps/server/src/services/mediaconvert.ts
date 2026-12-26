@@ -83,6 +83,7 @@ type StoredJobsQuery = {
   FilterList: unknown[] | undefined;
   Order: string | undefined;
   MaxResults: number | undefined;
+  NextToken: string | undefined;
 };
 
 const stringOrUndefined = (value: unknown): string | undefined =>
@@ -936,6 +937,7 @@ const StartJobsQuery: OperationHandler = (input, ctx) => {
     FilterList: arrayOrUndefined(input["FilterList"]),
     Order: stringOrUndefined(input["Order"]),
     MaxResults: numberOrUndefined(input["MaxResults"]),
+    NextToken: stringOrUndefined(input["NextToken"]),
   };
   ctx.store.set(jobsQueryKey(id), query);
   return { Id: id };
@@ -977,7 +979,11 @@ const GetJobsQueryResults: OperationHandler = (input, ctx) => {
         : b.CreatedAt - a.CreatedAt,
     )
     .map(jobView);
-  const { page, nextToken } = paginateItems(items, query.MaxResults, undefined);
+  const { page, nextToken } = paginateItems(
+    items,
+    query.MaxResults,
+    query.NextToken,
+  );
   return { Jobs: page, NextToken: nextToken, Status: "COMPLETE" };
 };
 

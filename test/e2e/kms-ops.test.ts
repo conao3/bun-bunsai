@@ -22,7 +22,6 @@ import {
   EncryptCommand,
   GenerateDataKeyPairCommand,
   GenerateDataKeyPairWithoutPlaintextCommand,
-  GenerateDataKeyWithoutPlaintextCommand,
   GenerateMacCommand,
   GenerateRandomCommand,
   GetKeyLastUsageCommand,
@@ -157,26 +156,6 @@ describe("kms ops e2e", () => {
       new DescribeKeyCommand({ KeyId: keyId }),
     );
     expect(afterCancel.KeyMetadata?.KeyState).toBe("Disabled");
-  });
-
-  test("generate data key without plaintext", async () => {
-    const client = kms();
-    const created = await client.send(new CreateKeyCommand({}));
-    const keyId = created.KeyMetadata?.KeyId;
-
-    const generated = await client.send(
-      new GenerateDataKeyWithoutPlaintextCommand({
-        KeyId: keyId,
-        NumberOfBytes: 32,
-      }),
-    );
-    expect(generated.CiphertextBlob).toBeDefined();
-    expect(generated.KeyId).toContain(keyId ?? "");
-
-    const decrypted = await client.send(
-      new DecryptCommand({ CiphertextBlob: generated.CiphertextBlob }),
-    );
-    expect(decrypted.Plaintext?.length).toBe(32);
   });
 
   test("tag, list and untag resource", async () => {

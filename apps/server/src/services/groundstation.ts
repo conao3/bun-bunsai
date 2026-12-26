@@ -53,7 +53,7 @@ type StoredDataflowEndpointGroup = {
 };
 
 type ContactVersionEntry = {
-  versionId: string;
+  versionId: number;
   created: number;
   activated: number | undefined;
   superseded: number | undefined;
@@ -64,7 +64,7 @@ type ContactVersionEntry = {
 type StoredContact = {
   contactId: string;
   contactArn: string;
-  versionId: string;
+  versionId: number;
   versions: ContactVersionEntry[];
   missionProfileArn: string;
   satelliteArn: string;
@@ -339,7 +339,7 @@ const contactView = (
 const pathSegments = (path: string): string[] =>
   path.split("/").filter((part) => part !== "");
 
-const staticSatelliteId = "sat-bunsai-0001";
+const staticSatelliteId = "00000000-0000-4000-8000-000000000001";
 const staticGroundStationId = "gs-bunsai-0001";
 
 const CreateMissionProfile: OperationHandler = (input, ctx) => {
@@ -761,7 +761,7 @@ const ReserveContact: OperationHandler = (input, ctx) => {
   const groundStation = requireString(input, "groundStation");
   const id = crypto.randomUUID();
   const arn = contactArnFor(ctx, id);
-  const versionId = crypto.randomUUID();
+  const versionId = 1;
   const prePassStartTime = startTime - 120;
   const postPassEndTime = endTime + 120;
   const now = Math.floor(Date.now() / 1000);
@@ -810,7 +810,7 @@ const DescribeContact: OperationHandler = (input, ctx) => {
 
 const DescribeContactVersion: OperationHandler = (input, ctx) => {
   const contactId = requireString(input, "contactId");
-  const versionId = requireString(input, "versionId");
+  const versionId = Number(input.versionId);
   const contact = requireContact(ctx, contactId);
   const version = contact.versions.find((v) => v.versionId === versionId);
   if (version === undefined) {
@@ -926,7 +926,7 @@ const ListContactVersions: OperationHandler = (input, ctx) => {
 const UpdateContact: OperationHandler = (input, ctx) => {
   const contactId = requireString(input, "contactId");
   const contact = requireContact(ctx, contactId);
-  const newVersionId = crypto.randomUUID();
+  const newVersionId = contact.versionId + 1;
   const now = Math.floor(Date.now() / 1000);
   const newVersion: ContactVersionEntry = {
     versionId: newVersionId,

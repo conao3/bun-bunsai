@@ -82,7 +82,7 @@ test("UpdateExperiment → DescribeExperiment reflects update", async () => {
   const created = await client.send(
     new CreateExperimentCommand({
       ExperimentName: name,
-      DisplayName: "Original Name",
+      DisplayName: "Original-Name",
       Description: "original description",
     }),
   );
@@ -91,7 +91,7 @@ test("UpdateExperiment → DescribeExperiment reflects update", async () => {
   const updated = await client.send(
     new UpdateExperimentCommand({
       ExperimentName: name,
-      DisplayName: "Updated Name",
+      DisplayName: "Updated-Name",
       Description: "updated description",
     }),
   );
@@ -101,7 +101,7 @@ test("UpdateExperiment → DescribeExperiment reflects update", async () => {
     new DescribeExperimentCommand({ ExperimentName: name }),
   );
   expect(described.ExperimentName).toBe(name);
-  expect(described.DisplayName).toBe("Updated Name");
+  expect(described.DisplayName).toBe("Updated-Name");
   expect(described.Description).toBe("updated description");
 });
 

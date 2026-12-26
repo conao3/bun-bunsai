@@ -456,15 +456,17 @@ test("CE-005 Backfill Start persists, ListHistory returns it", async () => {
   const client = ce();
 
   const started = await client.send(
-    new StartCostAllocationTagBackfillCommand({ BackfillFrom: "2024-01-01" }),
+    new StartCostAllocationTagBackfillCommand({
+      BackfillFrom: "2024-01-01T00:00:00Z",
+    }),
   );
-  expect(started.BackfillRequest?.BackfillFrom).toBe("2024-01-01");
+  expect(started.BackfillRequest?.BackfillFrom).toBe("2024-01-01T00:00:00Z");
 
   const history = await client.send(
     new ListCostAllocationTagBackfillHistoryCommand({}),
   );
   const found = (history.BackfillRequests ?? []).find(
-    (r) => r.BackfillFrom === "2024-01-01",
+    (r) => r.BackfillFrom === "2024-01-01T00:00:00Z",
   );
   expect(found).toBeDefined();
 });

@@ -430,7 +430,9 @@ const resolveGroupRef = (
 };
 
 const tagsFor = (ctx: ServiceContext, arn: string): Record<string, string> => {
-  const stored = ctx.store.get<Record<string, string>>(`${tagsPrefix}${arn}`);
+  const stored = ctx.store.get<Record<string, string>>(
+    `${tagsPrefix}${arn.replace(/:\*$/, "")}`,
+  );
   return stored ?? {};
 };
 
@@ -439,7 +441,7 @@ const setTagsFor = (
   arn: string,
   tags: Record<string, string>,
 ): void => {
-  ctx.store.set(`${tagsPrefix}${arn}`, tags);
+  ctx.store.set(`${tagsPrefix}${arn.replace(/:\*$/, "")}`, tags);
 };
 
 const requireResourceByArn = (ctx: ServiceContext, arn: string): void => {
@@ -504,7 +506,7 @@ const DeleteLogGroup: OperationHandler = (input, ctx) => {
         key === `${dpPolicyPrefix}${name}` ||
         key === `${indexPolicyPrefix}${name}` ||
         key === `${transformerPrefix}${name}` ||
-        key === `${tagsPrefix}${groupArn}`,
+        key === `${tagsPrefix}${groupArn.replace(/:\*$/, "")}`,
     );
   for (const key of keysToDelete) {
     ctx.store.delete(key);
@@ -1711,7 +1713,7 @@ const CreateDelivery: OperationHandler = (input, ctx) => {
       400,
     );
   }
-  const id = crypto.randomUUID();
+  const id = crypto.randomUUID().replaceAll("-", "");
   const delivery: StoredDelivery = {
     id,
     arn: deliveryArnOf(ctx.region, ctx.account, id),

@@ -149,7 +149,7 @@ test("HIGH-5: CreateApiDestination with non-existent ConnectionArn throws Resour
     client.send(
       new CreateApiDestinationCommand({
         Name: "con-2012-apidest-bad-conn",
-        ConnectionArn: `arn:aws:events:${region}:000000000000:connection/non-existent-conn`,
+        ConnectionArn: `arn:aws:events:${region}:000000000000:connection/non-existent-conn/missing-id`,
         InvocationEndpoint: "https://example.com/api",
         HttpMethod: "POST",
       }),

@@ -8,7 +8,7 @@ const model = lazyServiceModel(
 );
 
 const instanceArn = "arn:aws:sso:::instance/ssoins-bunsai0000000001" as const;
-const identityStoreId = "d-bunsai0001" as const;
+const identityStoreId = "d-0000000001" as const;
 const instanceCreatedDate = "2024-01-01T00:00:00Z" as const;
 
 const psKey = (arn: string): string => `ps:${arn}`;
@@ -131,14 +131,14 @@ const permissionSetArn = (name: string): string =>
   `arn:aws:sso:::permissionSet/ssoins-bunsai0000000001/ps-${name
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "")
-    .slice(0, 16)
-    .padEnd(16, "0")}${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`;
+    .slice(0, 8)
+    .padEnd(8, "0")}${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`;
 
 const applicationArn = (): string =>
   `arn:aws:sso::000000000000:application/ssoins-bunsai0000000001/apl-${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
 
 const ttiArn = (): string =>
-  `arn:aws:sso::000000000000:trustedTokenIssuer/ssoins-bunsai0000000001/tti-${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+  `arn:aws:sso::000000000000:trustedTokenIssuer/ssoins-bunsai0000000001/tti-${crypto.randomUUID()}`;
 
 const requirePermissionSet = (
   ctx: { store: { get: <T>(key: string) => T | undefined } },

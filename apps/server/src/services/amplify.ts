@@ -491,7 +491,7 @@ const parseSubDomainSettings = (value: unknown): StoredSubDomain[] => {
 
 const CreateApp: OperationHandler = (input, ctx) => {
   const name = requireString(input, "name");
-  const appId = newShortId();
+  const appId = `d${newShortId()}`;
   const at = nowSeconds();
   const app: StoredApp = {
     appId,
@@ -1026,7 +1026,7 @@ const StartJob: OperationHandler = (input, ctx) => {
   requireApp(ctx, appId);
   requireBranch(ctx, appId, branchName);
   const jobType = requireString(input, "jobType");
-  const jobId = newShortId();
+  const jobId = BigInt("0x" + newShortId()).toString();
   const at = nowSeconds();
   const job: StoredJob = {
     appId,
@@ -1155,7 +1155,7 @@ const CreateDeployment: OperationHandler = (input, ctx) => {
   const branchName = requireString(input, "branchName");
   requireApp(ctx, appId);
   requireBranch(ctx, appId, branchName);
-  const jobId = newShortId();
+  const jobId = BigInt("0x" + newShortId()).toString();
   const at = nowSeconds();
   const fileMap = stringMapFrom(input["fileMap"]);
   const fileUploadUrls: Record<string, string> = {};
@@ -1200,7 +1200,7 @@ const StartDeployment: OperationHandler = (input, ctx) => {
     ctx.store.set(jobKey(appId, branchName, inputJobId), started);
     return { jobSummary: jobSummaryView(started) };
   }
-  const jobId = newShortId();
+  const jobId = BigInt("0x" + newShortId()).toString();
   const sourceUrl = stringOrUndefined(input["sourceUrl"]) ?? "";
   const job: StoredJob = {
     appId,

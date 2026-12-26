@@ -99,7 +99,7 @@ test("CreateExperiment → CreatePresignedMlflowTrackingServerUrl lifecycle", as
   const created = await client.send(
     new CreateExperimentCommand({
       ExperimentName: "bunsai-e2e-experiment",
-      DisplayName: "Bunsai E2E Experiment",
+      DisplayName: "Bunsai-E2E-Experiment",
       Description: "e2e test experiment",
     }),
   );

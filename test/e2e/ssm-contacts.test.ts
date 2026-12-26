@@ -456,7 +456,7 @@ test("SSMContacts engagement lifecycle", async () => {
     new AcceptPageCommand({
       PageId: pageArn,
       AcceptType: "READ",
-      AcceptCode: "test-code",
+      AcceptCode: "123456",
       ContactChannelId: channel.ContactChannelArn,
     }),
   );

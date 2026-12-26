@@ -263,7 +263,7 @@ test("EFS DeleteMountTarget", async () => {
   const mt = await client.send(
     new CreateMountTargetCommand({
       FileSystemId: fileSystemId,
-      SubnetId: "subnet-abc",
+      SubnetId: "subnet-f67da3a7",
     }),
   );
   const mountTargetId = mt.MountTargetId as string;
@@ -302,7 +302,7 @@ test("EFS DescribeMountTargetSecurityGroups / ModifyMountTargetSecurityGroups", 
   const mt = await client.send(
     new CreateMountTargetCommand({
       FileSystemId: fileSystemId,
-      SubnetId: "subnet-sg-test",
+      SubnetId: "subnet-05a73c71",
     }),
   );
   const mountTargetId = mt.MountTargetId as string;
@@ -562,7 +562,7 @@ test("EFS DescribeMountTargets pagination via Marker/MaxItems", async () => {
     const mt = await client.send(
       new CreateMountTargetCommand({
         FileSystemId: fileSystemId,
-        SubnetId: `subnet-pg-${i}`,
+        SubnetId: `subnet-0000000${i}`,
       }),
     );
     mtIds.push(mt.MountTargetId as string);
@@ -687,7 +687,7 @@ test("EFS LifeCycleState guard: available FS allows operations", async () => {
   const mt = await client.send(
     new CreateMountTargetCommand({
       FileSystemId: fileSystemId,
-      SubnetId: "subnet-lcs",
+      SubnetId: "subnet-8fadac6d",
     }),
   );
   expect(mt.MountTargetId).toMatch(/^fsmt-/);
@@ -762,12 +762,13 @@ test("EFS CreateFileSystem KmsKeyId persistence and AvailabilityZoneId", async (
     new CreateFileSystemCommand({
       CreationToken: token,
       Encrypted: true,
-      KmsKeyId: "arn:aws:kms:us-east-1:123456789012:key/test-key-id",
+      KmsKeyId:
+        "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-4000-8000-000000000001",
       AvailabilityZoneName: "us-east-1a",
     }),
   );
   expect(withKms.KmsKeyId).toBe(
-    "arn:aws:kms:us-east-1:123456789012:key/test-key-id",
+    "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-4000-8000-000000000001",
   );
   expect(withKms.AvailabilityZoneId).toBeDefined();
   expect(typeof withKms.AvailabilityZoneId).toBe("string");

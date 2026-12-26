@@ -95,8 +95,8 @@ const taskKey = (arn: string): string => `${taskPrefix}${arn}`;
 const groupArnOf = (ctx: ServiceContext, name: string): string =>
   `arn:aws:resource-groups:${ctx.region}:${ctx.account}:group/${name}`;
 
-const taskArnOf = (ctx: ServiceContext, id: string): string =>
-  `arn:aws:resource-groups:${ctx.region}:${ctx.account}:tag-sync-task/${id}`;
+const taskArnOf = (ctx: ServiceContext, name: string, id: string): string =>
+  `arn:aws:resource-groups:${ctx.region}:${ctx.account}:group/${name}/${crypto.randomUUID().replaceAll("-", "").slice(0, 26)}/tag-sync-task/${id.replaceAll("-", "").slice(0, 26)}`;
 
 const nameFromArn = (value: string): string => {
   const slash = value.lastIndexOf("/");
@@ -708,7 +708,7 @@ const StartTagSyncTask: OperationHandler = (input, ctx) => {
   const group = requireGroup(ctx, name);
   const roleArn = requireString(input, "RoleArn");
   const id = crypto.randomUUID();
-  const arn = taskArnOf(ctx, id);
+  const arn = taskArnOf(ctx, name, id);
   const task: StoredTagSyncTask = {
     TaskArn: arn,
     GroupArn: group.GroupArn,

@@ -142,7 +142,7 @@ test("IAM gap4: GetAccountSummary PolicyVersionsInUse and Providers dynamic", as
   await client.send(
     new CreateSAMLProviderCommand({
       Name: "gap4-saml-10",
-      SAMLMetadataDocument: "<saml>metadata</saml>",
+      SAMLMetadataDocument: `<saml>${"metadata".repeat(125)}</saml>`,
     }),
   );
 

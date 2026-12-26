@@ -125,7 +125,7 @@ const recordOrEmpty = (value: unknown): Record<string, unknown> =>
     : {};
 
 const advancedOptionsFromInput = (value: unknown): Record<string, string> => {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   if (typeof value !== "object" || value === null) return out;
   for (const [key, entry] of Object.entries(value)) {
     if (typeof entry === "string") out[key] = entry;
@@ -331,7 +331,7 @@ const CreateDomain: OperationHandler = (input, ctx) => {
     ? (input["TagList"] as { Key?: string; Value?: string }[])
     : [];
   if (inputTagList.length > 0) {
-    const tags: Record<string, string> = {};
+    const tags: Record<string, string> = Object.create(null);
     for (const tag of inputTagList) {
       if (tag.Key !== undefined && tag.Value !== undefined) {
         tags[tag.Key] = tag.Value;
@@ -853,7 +853,7 @@ const CreateApplication: OperationHandler = (input, ctx) => {
     ? (input["tagList"] as { Key?: string; Value?: string }[])
     : [];
   if (inputTagList.length > 0) {
-    const tags: Record<string, string> = {};
+    const tags: Record<string, string> = Object.create(null);
     for (const tag of inputTagList) {
       if (tag.Key !== undefined && tag.Value !== undefined) {
         tags[tag.Key] = tag.Value;
@@ -1020,7 +1020,7 @@ const PutDefaultApplicationSetting: OperationHandler = (input, ctx) => {
 };
 
 const CreatePackage: OperationHandler = (input, ctx) => {
-  const packageId = `F${hex(8).toUpperCase()}`;
+  const packageId = `F${BigInt("0x" + hex(8))}`;
   const packageName =
     stringOrUndefined(input["PackageName"]) ?? `package-${packageId}`;
   const now = Math.floor(Date.now() / 1000);
@@ -1834,7 +1834,12 @@ const AddTags: OperationHandler = (input, ctx) => {
   const existing = ctx.store.get<Record<string, string>>(tagKey(arn)) ?? {};
   for (const tag of tagList) {
     if (tag.Key !== undefined && tag.Value !== undefined) {
-      existing[tag.Key] = tag.Value;
+      Object.defineProperty(existing, tag.Key, {
+        value: tag.Value,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
     }
   }
   ctx.store.set(tagKey(arn), existing);

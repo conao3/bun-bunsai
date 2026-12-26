@@ -931,7 +931,7 @@ const connectionStoreKey = (name: string): string =>
   `${connectionPrefix}${name}`;
 
 const connectionArnOf = (ctx: ServiceContext, name: string): string =>
-  `arn:aws:events:${ctx.region}:${ctx.account}:connection/${name}`;
+  `arn:aws:events:${ctx.region}:${ctx.account}:connection/${name}/${crypto.randomUUID()}`;
 
 const requireConnection = (
   ctx: ServiceContext,
@@ -1157,9 +1157,7 @@ const CreateApiDestination: OperationHandler = (input, ctx) => {
     );
   }
   const connectionArn = requireString(input, "ConnectionArn");
-  const connectionName = connectionArn.slice(
-    connectionArn.lastIndexOf("/") + 1,
-  );
+  const connectionName = connectionArn.split("/")[1];
   requireConnection(ctx, connectionName);
   const arn = apiDestArnOf(ctx, name);
   const now = Date.now();

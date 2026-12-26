@@ -791,7 +791,7 @@ const StartFraudsterRegistrationJob: OperationHandler = (input, ctx) => {
     CreatedAt: now,
   };
   ctx.store.set(fraudJobKey(domainId, jobId), job);
-  const fraudsterId = genId();
+  const fraudsterId = `id#${genId()}`;
   const watchlistIds = Array.isArray(registrationConfig?.["WatchlistIds"])
     ? (registrationConfig["WatchlistIds"] as string[])
     : [];

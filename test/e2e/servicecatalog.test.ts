@@ -253,7 +253,7 @@ test("ServiceCatalog product + provisioning-artifact lifecycle", async () => {
 
   await client.send(
     new NotifyProvisionProductEngineWorkflowResultCommand({
-      WorkflowToken: "e2e-wf-token",
+      WorkflowToken: "e2ewftoken",
       RecordId: provRecordId,
       Status: "SUCCEEDED",
       IdempotencyToken: "e2e-notify-prov-tok",
@@ -292,7 +292,7 @@ test("ServiceCatalog product + provisioning-artifact lifecycle", async () => {
 
   await client.send(
     new NotifyTerminateProvisionedProductEngineWorkflowResultCommand({
-      WorkflowToken: "e2e-wf-term-token",
+      WorkflowToken: "e2ewftermtoken",
       RecordId: termRecordId,
       Status: "SUCCEEDED",
       IdempotencyToken: "e2e-notify-term-tok",

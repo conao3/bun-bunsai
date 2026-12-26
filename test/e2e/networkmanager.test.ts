@@ -334,8 +334,10 @@ test("NetworkManager VPC attachment create/accept/get", async () => {
   const att = await client.send(
     new CreateVpcAttachmentCommand({
       CoreNetworkId: cnId,
-      VpcArn: "arn:aws:ec2:us-east-1:123:vpc/vpc-test",
-      SubnetArns: ["arn:aws:ec2:us-east-1:123:subnet/subnet-a"],
+      VpcArn: "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-f7cd8b64f947062a4",
+      SubnetArns: [
+        "arn:aws:ec2:us-east-1:123456789012:subnet/subnet-95205b1949a1fbd15",
+      ],
     }),
   );
   const attId = att.VpcAttachment?.Attachment?.AttachmentId;
@@ -376,8 +378,10 @@ test("NetworkManager connect peer lifecycle", async () => {
   const vpcAtt = await client.send(
     new CreateVpcAttachmentCommand({
       CoreNetworkId: cnId,
-      VpcArn: "arn:aws:ec2:us-east-1:123:vpc/vpc-cp-test",
-      SubnetArns: ["arn:aws:ec2:us-east-1:123:subnet/subnet-cp"],
+      VpcArn: "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-bc23830e348a1513c",
+      SubnetArns: [
+        "arn:aws:ec2:us-east-1:123456789012:subnet/subnet-ea053976a6834c3bb",
+      ],
     }),
   );
   const transportAttId = vpcAtt.VpcAttachment?.Attachment?.AttachmentId ?? "";
@@ -612,8 +616,10 @@ test("NetworkManager CreateVpcAttachment ClientToken idempotency", async () => {
   const first = await client.send(
     new CreateVpcAttachmentCommand({
       CoreNetworkId: cnId,
-      VpcArn: "arn:aws:ec2:us-east-1:123:vpc/vpc-idem",
-      SubnetArns: ["arn:aws:ec2:us-east-1:123:subnet/subnet-idem"],
+      VpcArn: "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-839ec6ff3f636d137",
+      SubnetArns: [
+        "arn:aws:ec2:us-east-1:123456789012:subnet/subnet-1579009b9d6f432fc",
+      ],
       ClientToken: token,
     }),
   );
@@ -623,8 +629,10 @@ test("NetworkManager CreateVpcAttachment ClientToken idempotency", async () => {
   const second = await client.send(
     new CreateVpcAttachmentCommand({
       CoreNetworkId: cnId,
-      VpcArn: "arn:aws:ec2:us-east-1:123:vpc/vpc-idem",
-      SubnetArns: ["arn:aws:ec2:us-east-1:123:subnet/subnet-idem"],
+      VpcArn: "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-839ec6ff3f636d137",
+      SubnetArns: [
+        "arn:aws:ec2:us-east-1:123456789012:subnet/subnet-1579009b9d6f432fc",
+      ],
       ClientToken: token,
     }),
   );
@@ -653,8 +661,10 @@ test("NetworkManager CreateVpcAttachment tags round-trip via ListTagsForResource
   const att = await client.send(
     new CreateVpcAttachmentCommand({
       CoreNetworkId: cnId,
-      VpcArn: "arn:aws:ec2:us-east-1:123:vpc/vpc-tag-test",
-      SubnetArns: ["arn:aws:ec2:us-east-1:123:subnet/subnet-tag"],
+      VpcArn: "arn:aws:ec2:us-east-1:123456789012:vpc/vpc-aa5781f68a92c69f7",
+      SubnetArns: [
+        "arn:aws:ec2:us-east-1:123456789012:subnet/subnet-4d5b84db00be86ffb",
+      ],
       Tags: [{ Key: "purpose", Value: "tag-roundtrip" }],
     }),
   );

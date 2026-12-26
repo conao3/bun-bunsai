@@ -458,7 +458,7 @@ test("Imagebuilder image create/get/list/policy/cancel/retry/delete lifecycle", 
     new ListImagePackagesCommand({ imageBuildVersionArn: buildArn }),
   );
 
-  const imageArn = versionArn;
+  const imageArn = buildArn;
   const policy = JSON.stringify({ Statement: [{ Effect: "Allow" }] });
   const putPolicy = await client.send(
     new PutImagePolicyCommand({ imageArn, policy }),

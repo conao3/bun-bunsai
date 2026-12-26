@@ -167,7 +167,7 @@ test("XRay SamplingRule CRUD", async () => {
       SamplingStatisticsDocuments: [
         {
           RuleName: "test-rule",
-          ClientID: "test-client",
+          ClientID: "test-client-000000000001",
           Timestamp: new Date(),
           RequestCount: 10,
           SampledCount: 1,

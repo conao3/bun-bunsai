@@ -276,7 +276,7 @@ test("OpenSearch data source lifecycle", async () => {
   await client.send(
     new AddDataSourceCommand({
       DomainName: domainName,
-      Name: "my-s3-source",
+      Name: "my_s3_source",
       DataSourceType: {
         S3GlueDataCatalog: {
           RoleArn: "arn:aws:iam::000000000000:role/os-role",
@@ -287,22 +287,22 @@ test("OpenSearch data source lifecycle", async () => {
   );
 
   const got = await client.send(
-    new GetDataSourceCommand({ DomainName: domainName, Name: "my-s3-source" }),
+    new GetDataSourceCommand({ DomainName: domainName, Name: "my_s3_source" }),
   );
-  expect(got.Name).toBe("my-s3-source");
+  expect(got.Name).toBe("my_s3_source");
   expect(got.Status).toBe("ACTIVE");
 
   const sources = await client.send(
     new ListDataSourcesCommand({ DomainName: domainName }),
   );
   expect(
-    (sources.DataSources ?? []).some((s) => s.Name === "my-s3-source"),
+    (sources.DataSources ?? []).some((s) => s.Name === "my_s3_source"),
   ).toBe(true);
 
   await client.send(
     new DeleteDataSourceCommand({
       DomainName: domainName,
-      Name: "my-s3-source",
+      Name: "my_s3_source",
     }),
   );
 

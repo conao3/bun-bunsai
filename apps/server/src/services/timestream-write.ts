@@ -636,7 +636,7 @@ const CreateBatchLoadTask: OperationHandler = (input, ctx) => {
       return { TaskId: existing };
     }
   }
-  const TaskId = crypto.randomUUID();
+  const TaskId = crypto.randomUUID().replaceAll("-", "").toUpperCase();
   const now = Date.now();
   const task: StoredBatchLoadTask = {
     TaskId,

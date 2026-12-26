@@ -3143,7 +3143,7 @@ const GetServiceLinkedRoleDeletionStatus: OperationHandler = (input, ctx) => {
 
 const GenerateServiceLastAccessedDetails: OperationHandler = (input, ctx) => {
   const arn = requireString(input, "Arn");
-  const jobId = `job/${randomHex(16)}`;
+  const jobId = crypto.randomUUID();
   const now = new Date().toISOString();
   const job: StoredServiceLastAccessJob = {
     JobId: jobId,
@@ -4063,7 +4063,7 @@ const EnableOrganizationsRootSessions: OperationHandler = (_input, ctx) => {
 
 const GenerateOrganizationsAccessReport: OperationHandler = (input, ctx) => {
   const entityPath = requireString(input, "EntityPath");
-  const jobId = `job/${randomHex(16)}`;
+  const jobId = crypto.randomUUID();
   const now = new Date().toISOString();
   const report: StoredOrgAccessReport = {
     JobId: jobId,

@@ -283,7 +283,7 @@ test("FraudDetector detector-version lifecycle", async () => {
 
 test("FraudDetector model and model-version lifecycle", async () => {
   const client = frauddetector();
-  const modelId = "e2e-model";
+  const modelId = "e2e_model";
   const modelType = "ONLINE_FRAUD_INSIGHTS";
 
   await client.send(
@@ -378,7 +378,7 @@ test("FraudDetector rule lifecycle", async () => {
 
 test("FraudDetector list lifecycle", async () => {
   const client = frauddetector();
-  const name = "e2e-list";
+  const name = "e2e_list";
 
   await client.send(
     new CreateListCommand({
@@ -443,7 +443,8 @@ test("FraudDetector tags lifecycle", async () => {
 
 test("FraudDetector KMS encryption key", async () => {
   const client = frauddetector();
-  const kmsArn = "arn:aws:kms:us-east-1:123456789012:key/test-key-id";
+  const kmsArn =
+    "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-4000-8000-000000000001";
 
   await client.send(
     new PutKMSEncryptionKeyCommand({ kmsEncryptionKeyArn: kmsArn }),

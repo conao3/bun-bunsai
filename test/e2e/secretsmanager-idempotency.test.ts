@@ -20,7 +20,7 @@ const sm = () =>
 test("CreateSecret is idempotent with same ClientRequestToken and values", async () => {
   const client = sm();
   const name = "bunsai-idempotency-create";
-  const token = "idempotency-token-create-1";
+  const token = crypto.randomUUID();
 
   const first = await client.send(
     new CreateSecretCommand({
@@ -77,7 +77,7 @@ test("CreateSecret rejects duplicate name with different ClientRequestToken", as
 test("PutSecretValue is idempotent with same ClientRequestToken and values", async () => {
   const client = sm();
   const name = "bunsai-idempotency-put";
-  const token = "idempotency-token-put-1";
+  const token = crypto.randomUUID();
 
   await client.send(
     new CreateSecretCommand({ Name: name, SecretString: "initial" }),

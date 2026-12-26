@@ -494,7 +494,7 @@ describe("logs e2e", () => {
     const group = await client.send(
       new DescribeLogGroupsCommand({ logGroupNamePrefix: groupName }),
     );
-    const groupArn = group.logGroups?.[0]?.arn ?? "";
+    const groupArn = group.logGroups?.[0]?.arn?.replace(/:\*$/, "") ?? "";
 
     const created = await client.send(
       new CreateLogAnomalyDetectorCommand({
@@ -585,7 +585,7 @@ describe("logs e2e", () => {
     const group = await client.send(
       new DescribeLogGroupsCommand({ logGroupNamePrefix: groupName }),
     );
-    const arn = group.logGroups?.[0]?.arn ?? "";
+    const arn = group.logGroups?.[0]?.arn?.replace(/:\*$/, "") ?? "";
 
     await client.send(
       new TagResourceCommand({

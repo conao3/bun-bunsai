@@ -1538,7 +1538,7 @@ const StartSavingsPlansPurchaseRecommendationGeneration: OperationHandler = (
       400,
     );
   }
-  const recommendationId = `sprgen-${crypto.randomUUID().replace(/-/g, "")}`;
+  const recommendationId = crypto.randomUUID();
   const now = new Date().toISOString();
   const estimatedCompletionTime = new Date(
     new Date(now).getTime() + 300000,

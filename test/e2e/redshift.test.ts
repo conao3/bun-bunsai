@@ -1505,7 +1505,8 @@ test("Redshift reserved node lifecycle", async () => {
 test("Redshift integration and IDC application lifecycle", async () => {
   const client = redshift();
 
-  const sourceArn = "arn:aws:rds:us-east-1:123456789012:db:bunsai-source-db";
+  const sourceArn =
+    "arn:aws:dynamodb:us-east-1:123456789012:table/bunsai-source-db";
   const targetArn =
     "arn:aws:redshift:us-east-1:123456789012:namespace:bunsai-ns";
 
@@ -1557,7 +1558,7 @@ test("Redshift integration and IDC application lifecycle", async () => {
       RedshiftIdcApplicationName: "bunsai-e2e-idc-app",
       IamRoleArn: "arn:aws:iam::123456789012:role/RedshiftIdcRole",
       IdentityNamespace: "bunsai-ns",
-      IdcDisplayName: "Bunsai E2E IDC App",
+      IdcDisplayName: "Bunsai-E2E-IDC-App",
     }),
   );
   expect(
@@ -1582,12 +1583,12 @@ test("Redshift integration and IDC application lifecycle", async () => {
   const modifiedIdcApp = await client.send(
     new ModifyRedshiftIdcApplicationCommand({
       RedshiftIdcApplicationArn: idcArn,
-      IdcDisplayName: "Updated IDC App",
+      IdcDisplayName: "Updated-IDC-App",
       IdentityNamespace: "bunsai-ns-v2",
     }),
   );
   expect(modifiedIdcApp.RedshiftIdcApplication?.IdcDisplayName).toBe(
-    "Updated IDC App",
+    "Updated-IDC-App",
   );
   expect(modifiedIdcApp.RedshiftIdcApplication?.IdentityNamespace).toBe(
     "bunsai-ns-v2",

@@ -542,9 +542,9 @@ describe("kms ops e2e", () => {
     const created = await client.send(
       new CreateCustomKeyStoreCommand({
         CustomKeyStoreName: storeName,
-        CloudHsmClusterId: "cluster-test",
+        CloudHsmClusterId: "cluster-abcdef23456",
         TrustAnchorCertificate: "CERT",
-        KeyStorePassword: "pass",
+        KeyStorePassword: "test-password",
       }),
     );
     const storeId = created.CustomKeyStoreId;

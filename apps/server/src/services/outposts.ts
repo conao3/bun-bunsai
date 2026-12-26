@@ -146,13 +146,13 @@ const newSiteId = (): string =>
   `os-${Math.random().toString(16).slice(2, 19).padEnd(17, "0")}`;
 
 const newOrderId = (): string =>
-  `order-${Math.random().toString(16).slice(2, 18).padEnd(16, "0")}`;
+  `oo-${Math.random().toString(16).slice(2, 19).padEnd(17, "0")}`;
 
 const newCapacityTaskId = (): string =>
-  `ct-${Math.random().toString(16).slice(2, 19).padEnd(17, "0")}`;
+  `cap-${Math.random().toString(16).slice(2, 19).padEnd(17, "0")}`;
 
 const newConnectionId = (): string =>
-  `cn-${Math.random().toString(16).slice(2, 19).padEnd(17, "0")}`;
+  `cn${Math.random().toString(16).slice(2, 19).padEnd(17, "0")}`;
 
 const outpostArn = (ctx: ServiceContext, id: string): string =>
   `arn:aws:outposts:${ctx.region}:${ctx.account}:outpost/${id}`;
@@ -162,9 +162,9 @@ const siteArn = (ctx: ServiceContext, id: string): string =>
 
 const nowIso = (): string => new Date().toISOString();
 
-const encodeCursor = (offset: number): string => btoa(String(offset));
+const encodeCursor = (offset: number): string => `${offset}##next`;
 const decodeCursor = (token: string): number => {
-  const n = Number(atob(token));
+  const n = Number(token.split("##")[0]);
   return Number.isFinite(n) && n >= 0 ? n : 0;
 };
 const paginate = <T>(
@@ -332,7 +332,7 @@ const asAddress = (value: unknown): StoredAddress | undefined => {
 
 const STATIC_CATALOG_ITEMS = [
   {
-    CatalogItemId: "OR-PRD-GFQKQT6SFSP",
+    CatalogItemId: "OR-GFQKQT6",
     ItemStatus: "AVAILABLE",
     EC2Capacities: [{ Family: "m5", MaxSize: "xlarge", Quantity: "2" }],
     PowerKva: 5.0,

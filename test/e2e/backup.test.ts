@@ -198,7 +198,7 @@ test("Backup selection lifecycle", async () => {
 
 test("Framework lifecycle", async () => {
   const client = backup();
-  const name = `fw-${Date.now()}`;
+  const name = `fw_${Date.now()}`;
 
   const created = await client.send(
     new CreateFrameworkCommand({
@@ -258,7 +258,7 @@ test("Legal hold create/get/cancel", async () => {
 
 test("Report plan lifecycle", async () => {
   const client = backup();
-  const name = `rp-${Date.now()}`;
+  const name = `rp_${Date.now()}`;
 
   const created = await client.send(
     new CreateReportPlanCommand({
@@ -358,7 +358,7 @@ test("Restore testing plan and selection", async () => {
 
 test("Recovery point describe/delete", async () => {
   const client = backup();
-  const vaultName = `vault-rp-${Date.now()}`;
+  const vaultName = `vault-rp_${Date.now()}`;
 
   await client.send(
     new CreateBackupVaultCommand({ BackupVaultName: vaultName }),

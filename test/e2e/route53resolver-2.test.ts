@@ -476,7 +476,8 @@ test("Outpost resolver lifecycle", async () => {
       CreatorRequestId: "outpost-1",
       Name: "test-outpost",
       PreferredInstanceType: "m5.large",
-      OutpostArn: "arn:aws:outposts:us-east-1:123456789012:outpost/op-abc123",
+      OutpostArn:
+        "arn:aws:outposts:us-east-1:123456789012:outpost/op-00000000000abc123",
     }),
   );
   expect(outpost.OutpostResolver?.Id).toBeDefined();
@@ -488,7 +489,8 @@ test("Outpost resolver lifecycle", async () => {
       CreatorRequestId: "outpost-1",
       Name: "different-name",
       PreferredInstanceType: "m5.large",
-      OutpostArn: "arn:aws:outposts:us-east-1:123456789012:outpost/op-abc123",
+      OutpostArn:
+        "arn:aws:outposts:us-east-1:123456789012:outpost/op-00000000000abc123",
     }),
   );
   expect(outpostIdempotent.OutpostResolver?.Id).toBe(outpostId);

@@ -44,7 +44,7 @@ describe("EFS scenario e2e", () => {
     const mt = await client.send(
       new CreateMountTargetCommand({
         FileSystemId: fileSystemId,
-        SubnetId: "subnet-scenario-001",
+        SubnetId: "subnet-00000001",
       }),
     );
     expect(mt.MountTargetId).toMatch(/^fsmt-/);

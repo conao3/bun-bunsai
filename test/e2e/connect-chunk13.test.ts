@@ -122,7 +122,8 @@ test("GetTrafficDistribution returns traffic distribution data", async () => {
   const created = await client.send(
     new CreateTrafficDistributionGroupCommand({
       Name: "test-tg",
-      InstanceId: "arn:aws:connect:us-east-1:123456789012:instance/test",
+      InstanceId:
+        "arn:aws:connect:us-east-1:123456789012:instance/00000000-0000-4000-8000-000000000001",
     }),
   );
   expect(created.Id).toBeDefined();

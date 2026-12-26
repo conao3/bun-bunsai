@@ -19,8 +19,8 @@ const credentials = { accessKeyId: "test", secretAccessKey: "test" } as const;
 const iam = () =>
   new IAMClient({ endpoint, region, credentials, requestHandler });
 
-const samlMetadata = `<?xml version="1.0" encoding="UTF-8"?><EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://example.com/saml"></EntityDescriptor>`;
-const samlMetadataV2 = `<?xml version="1.0" encoding="UTF-8"?><EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://example.com/saml/v2"></EntityDescriptor>`;
+const samlMetadata = `<?xml version="1.0" encoding="UTF-8"?><EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://example.com/saml">${" ".repeat(1000)}</EntityDescriptor>`;
+const samlMetadataV2 = `<?xml version="1.0" encoding="UTF-8"?><EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://example.com/saml/v2">${" ".repeat(1000)}</EntityDescriptor>`;
 
 test("IAM SAML provider lifecycle: create, get, update, tag, list, delete", async () => {
   const client = iam();

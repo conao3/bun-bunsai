@@ -43,7 +43,7 @@ test("User create and delete lifecycle", async () => {
         PhoneType: "SOFT_PHONE",
         AutoAccept: false,
         AfterContactWorkTimeLimit: 0,
-        DeskPhoneNumber: "",
+        DeskPhoneNumber: "+12025550123",
       },
       RoutingProfileId: "00000000-0000-0000-0000-000000000000",
       SecurityProfileIds: [],

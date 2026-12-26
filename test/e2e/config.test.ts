@@ -741,7 +741,7 @@ test("SelectResourceConfig/SelectAggregateResourceConfig validates Expression", 
 
   await expect(
     client.send(new SelectResourceConfigCommand({ Expression: "" })),
-  ).rejects.toMatchObject({ name: "InvalidExpressionException" });
+  ).rejects.toMatchObject({ name: "ValidationException" });
 
   await expect(
     client.send(

@@ -75,7 +75,7 @@ test("SageMaker hub create and hub-content operations", async () => {
     new CreateHubContentReferenceCommand({
       HubName: "bunsai-e2e-hub",
       SageMakerPublicHubContentArn:
-        "arn:aws:sagemaker:us-east-1::hub-content/SageMakerPublicHub/Model/meta-textgeneration-llama-2-7b/1.0.0",
+        "arn:aws:sagemaker:us-east-1:aws:hub-content/SageMakerPublicHub/Model/meta-textgeneration-llama-2-7b",
       HubContentName: "llama-2-7b",
     }),
   );

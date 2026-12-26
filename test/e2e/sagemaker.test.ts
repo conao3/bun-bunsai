@@ -200,7 +200,7 @@ test("SageMaker ValidationException for missing resources", async () => {
 
 test("SageMaker idempotency — CreatePipeline with ClientRequestToken", async () => {
   const client = sagemaker();
-  const token = "idempotency-test-token-pipeline";
+  const token = "idempotency-test-token-pipeline-01";
 
   const first = await client.send(
     new CreatePipelineCommand({

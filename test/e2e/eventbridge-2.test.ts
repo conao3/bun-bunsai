@@ -322,7 +322,10 @@ test("EventBridge endpoint lifecycle", async () => {
       Name: epName,
       RoutingConfig: {
         FailoverConfig: {
-          Primary: { HealthCheck: busArn },
+          Primary: {
+            HealthCheck:
+              "arn:aws:route53:::healthcheck/00000000-0000-4000-8000-000000000001",
+          },
           Secondary: { Route: "us-west-2" },
         },
       },
@@ -441,7 +444,7 @@ test("EventBridge partner event source and event source lifecycle", async () => 
 
   const listedPartner = await client.send(
     new ListPartnerEventSourcesCommand({
-      NamePrefix: "aws.partner/bunsai.test",
+      NamePrefix: "aws.partner/bunsai.test/",
     }),
   );
   expect(
@@ -478,7 +481,7 @@ test("EventBridge partner event source and event source lifecycle", async () => 
   expect(deactivated.State).toBe("PENDING");
 
   const listedSrc = await client.send(
-    new ListEventSourcesCommand({ NamePrefix: "aws.partner/bunsai.test" }),
+    new ListEventSourcesCommand({ NamePrefix: "aws.partner/bunsai.test/" }),
   );
   expect(
     (listedSrc.EventSources ?? []).some((s) => s.Name === sourceName),

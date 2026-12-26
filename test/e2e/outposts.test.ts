@@ -83,7 +83,7 @@ test("Outposts UpdateOutpost", async () => {
   const created = await client.send(
     new CreateOutpostCommand({
       Name: `upd_${Date.now()}`,
-      SiteId: "os-aaaa",
+      SiteId: "os-de1b17cf2f94da62c",
     }),
   );
   const id = created.Outpost?.OutpostId as string;
@@ -182,7 +182,7 @@ test("Outposts order roundtrip", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `ord_${Date.now()}`,
-      SiteId: "os-order-test",
+      SiteId: "os-263e205457700c77b",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -191,7 +191,7 @@ test("Outposts order roundtrip", async () => {
     new CreateOrderCommand({
       OutpostIdentifier: outpostId,
       PaymentOption: "NO_UPFRONT",
-      LineItems: [{ CatalogItemId: "OR-PRD-GFQKQT6SFSP", Quantity: 1 }],
+      LineItems: [{ CatalogItemId: "OR-GFQKQT6", Quantity: 1 }],
     }),
   );
   const orderId = created.Order?.OrderId;
@@ -220,7 +220,7 @@ test("Outposts CreateRenewal", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `ren_${Date.now()}`,
-      SiteId: "os-renewal-test",
+      SiteId: "os-02030abc085a4da85",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -243,7 +243,7 @@ test("Outposts capacity task roundtrip", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `cap_${Date.now()}`,
-      SiteId: "os-cap-test",
+      SiteId: "os-867aa4756e85059e9",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -314,7 +314,7 @@ test("Outposts instance types", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `itype_${Date.now()}`,
-      SiteId: "os-itype-test",
+      SiteId: "os-379f71e4c7de5694b",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -339,7 +339,7 @@ test("Outposts billing and renewal pricing", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `bill_${Date.now()}`,
-      SiteId: "os-bill-test",
+      SiteId: "os-1c8fcd51f9110af9b",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -362,7 +362,7 @@ test("Outposts asset operations", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `asset_${Date.now()}`,
-      SiteId: "os-asset-test",
+      SiteId: "os-d3e75600d219ac525",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -385,10 +385,10 @@ test("Outposts StartConnection and GetConnection", async () => {
 
   const conn = await client.send(
     new StartConnectionCommand({
-      AssetId: "asset-123",
-      ClientPublicKey: "dGVzdC1wdWJsaWMta2V5LXBsYWNlaG9sZGVy",
+      AssetId: "asset123",
+      ClientPublicKey: btoa("a".repeat(32)),
       NetworkInterfaceDeviceIndex: 0,
-      DeviceSerialNumber: "SN-12345",
+      DeviceSerialNumber: "SN12345",
     }),
   );
   expect(typeof conn.ConnectionId).toBe("string");
@@ -408,7 +408,7 @@ test("Outposts fidelity: tag round-trip, pagination, delete cleanup", async () =
   const created = await client.send(
     new CreateOutpostCommand({
       Name: name,
-      SiteId: "os-fidelity-test",
+      SiteId: "os-e3e6eb394af87b52f",
       Tags: { created: "yes", env: "staging" },
     }),
   );
@@ -442,14 +442,14 @@ test("Outposts fidelity: tag round-trip, pagination, delete cleanup", async () =
   const extra1 = await client.send(
     new CreateOutpostCommand({
       Name: `${name}_az_a`,
-      SiteId: "os-fidelity-test",
+      SiteId: "os-e3e6eb394af87b52f",
       AvailabilityZone: "us-east-1a",
     }),
   );
   const extra2 = await client.send(
     new CreateOutpostCommand({
       Name: `${name}_az_b`,
-      SiteId: "os-fidelity-test",
+      SiteId: "os-e3e6eb394af87b52f",
       AvailabilityZone: "us-east-1b",
     }),
   );
@@ -493,7 +493,7 @@ test("Outposts StartOutpostDecommission", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `decom_${Date.now()}`,
-      SiteId: "os-decom-test",
+      SiteId: "os-315370afef6a974f3",
     }),
   );
   const outpostId = outpost.Outpost?.OutpostId as string;
@@ -511,7 +511,7 @@ test("Outposts tag operations", async () => {
   const outpost = await client.send(
     new CreateOutpostCommand({
       Name: `tag_${Date.now()}`,
-      SiteId: "os-tag-test",
+      SiteId: "os-6e52f3a8c54b0fefe",
     }),
   );
   const arn = outpost.Outpost?.OutpostArn as string;

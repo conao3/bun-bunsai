@@ -219,7 +219,7 @@ describe("athena fidelity gaps: idempotency, tags, pagination, state filter", ()
 
   test("HIGH-1: StartQueryExecution same ClientRequestToken returns same QueryExecutionId", async () => {
     const client = athena();
-    const token = `idempotency-token-${Date.now()}`;
+    const token = `athena-idempotency-token-${Date.now()}`;
 
     const first = await client.send(
       new StartQueryExecutionCommand({
@@ -239,7 +239,7 @@ describe("athena fidelity gaps: idempotency, tags, pagination, state filter", ()
 
   test("HIGH-1: CreateNamedQuery same ClientRequestToken returns same NamedQueryId", async () => {
     const client = athena();
-    const token = `nq-idempotency-${Date.now()}`;
+    const token = `named-query-idempotency-${Date.now()}`;
 
     const first = await client.send(
       new CreateNamedQueryCommand({

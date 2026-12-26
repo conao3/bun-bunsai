@@ -91,7 +91,7 @@ test("StartPipelineExecution → execution visible in ListPipelineExecutions and
   const execRes = await client.send(
     new StartPipelineExecutionCommand({
       PipelineName: pipelineName,
-      ClientRequestToken: `exec-${pipelineName}`,
+      ClientRequestToken: `execute-${pipelineName}`,
       PipelineExecutionDisplayName: "chunk25-exec",
     }),
   );

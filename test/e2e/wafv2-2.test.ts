@@ -509,14 +509,14 @@ test("WAFv2 APIKey lifecycle", async () => {
 test("WAFv2 ManagedRuleSet lifecycle", async () => {
   const client = wafv2();
   const name = "bunsai-e2e-mrs";
-  const mrsId = "00000000000000000000000000000001";
+  const mrsId = "00000000-0000-4000-8000-000000000001";
 
   const created = await client.send(
     new PutManagedRuleSetVersionsCommand({
       Name: name,
       Scope: "REGIONAL",
       Id: mrsId,
-      LockToken: "initial",
+      LockToken: crypto.randomUUID(),
       RecommendedVersion: "1.0",
       VersionsToPublish: {
         "1.0": {
@@ -803,7 +803,7 @@ test("WAFv2 fidelity gaps: IPSet and RegexPatternSet Id validation", async () =>
       new UpdateIPSetCommand({
         Scope: scope,
         Name: "fidelity-ipset",
-        Id: "wrong-id",
+        Id: "00000000-0000-4000-8000-000000000001",
         LockToken: ipSetToken,
         Addresses: ["1.2.3.4/32"],
       }),
@@ -818,7 +818,7 @@ test("WAFv2 fidelity gaps: IPSet and RegexPatternSet Id validation", async () =>
       new DeleteIPSetCommand({
         Scope: scope,
         Name: "fidelity-ipset",
-        Id: "wrong-id",
+        Id: "00000000-0000-4000-8000-000000000001",
         LockToken: getIPSet.LockToken ?? "",
       }),
     ),
@@ -848,7 +848,7 @@ test("WAFv2 fidelity gaps: IPSet and RegexPatternSet Id validation", async () =>
       new UpdateRegexPatternSetCommand({
         Scope: scope,
         Name: "fidelity-regex",
-        Id: "wrong-id",
+        Id: "00000000-0000-4000-8000-000000000001",
         LockToken: rxToken,
         RegularExpressionList: [],
       }),
@@ -867,7 +867,7 @@ test("WAFv2 fidelity gaps: IPSet and RegexPatternSet Id validation", async () =>
       new DeleteRegexPatternSetCommand({
         Scope: scope,
         Name: "fidelity-regex",
-        Id: "wrong-id",
+        Id: "00000000-0000-4000-8000-000000000001",
         LockToken: getRx.LockToken ?? "",
       }),
     ),

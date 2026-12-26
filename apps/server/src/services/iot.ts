@@ -1492,9 +1492,12 @@ const ListThingsInThingGroup: OperationHandler = (input, ctx) => {
 
 // === Certificate operations ===
 
+const newCertificateId = () =>
+  Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
+
 const CreateKeysAndCertificate: OperationHandler = (input, ctx) => {
   const data = input as Record<string, unknown>;
-  const id = crypto.randomUUID().replace(/-/g, "");
+  const id = newCertificateId();
   const arn = certArn(ctx, id);
   const status =
     data["setAsActive"] === true || data["setAsActive"] === "true"
@@ -2816,7 +2819,7 @@ const ListCommandExecutions: OperationHandler = (input, ctx) => {
 const CreateCertificateFromCsr: OperationHandler = (input, ctx) => {
   const data = input as Record<string, unknown>;
   requireStr(data, "certificateSigningRequest");
-  const id = crypto.randomUUID().replace(/-/g, "");
+  const id = newCertificateId();
   const arn = certArn(ctx, id);
   const status =
     data["setAsActive"] === true || data["setAsActive"] === "true"
@@ -2910,7 +2913,7 @@ const RejectCertificateTransfer: OperationHandler = (input, ctx) => {
 const RegisterCertificate: OperationHandler = (input, ctx) => {
   const data = input as Record<string, unknown>;
   requireStr(data, "certificatePem");
-  const id = crypto.randomUUID().replace(/-/g, "");
+  const id = newCertificateId();
   const arn = certArn(ctx, id);
   const status = str(data["status"]) ?? "INACTIVE";
   const stored: StoredCertificate = {
@@ -2930,7 +2933,7 @@ const RegisterCertificate: OperationHandler = (input, ctx) => {
 const RegisterCertificateWithoutCA: OperationHandler = (input, ctx) => {
   const data = input as Record<string, unknown>;
   requireStr(data, "certificatePem");
-  const id = crypto.randomUUID().replace(/-/g, "");
+  const id = newCertificateId();
   const arn = certArn(ctx, id);
   const status = str(data["status"]) ?? "ACTIVE";
   const stored: StoredCertificate = {
@@ -2990,7 +2993,7 @@ const ListOutgoingCertificates: OperationHandler = (input, ctx) => {
 const RegisterCACertificate: OperationHandler = (input, ctx) => {
   const data = input as Record<string, unknown>;
   requireStr(data, "caCertificate");
-  const id = crypto.randomUUID().replace(/-/g, "");
+  const id = newCertificateId();
   const arn = caCertArn(ctx, id);
   const status =
     data["setAsActive"] === true || data["setAsActive"] === "true"
@@ -3432,7 +3435,7 @@ const CreateProvisioningClaim: OperationHandler = (input, ctx) => {
   const data = input as Record<string, unknown>;
   const templateName = requireStr(data, "templateName");
   requireProvisioningTemplate(ctx, templateName);
-  const id = crypto.randomUUID().replace(/-/g, "");
+  const id = newCertificateId();
   return {
     certificateId: id,
     certificatePem: pemOf(id),

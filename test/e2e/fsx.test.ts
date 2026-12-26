@@ -132,7 +132,7 @@ test("fsx volume, snapshot, and storage virtual machine round-trip", async () =>
     }),
   );
   const svmId = svmResult.StorageVirtualMachine?.StorageVirtualMachineId;
-  expect(svmId).toMatch(/^svm-[0-9a-f]{16}$/);
+  expect(svmId).toMatch(/^svm-[0-9a-f]{17}$/);
   expect(svmResult.StorageVirtualMachine?.Lifecycle).toBe("CREATING");
 
   const volumeResult = await fsx.send(
@@ -148,7 +148,7 @@ test("fsx volume, snapshot, and storage virtual machine round-trip", async () =>
     }),
   );
   const volumeId = volumeResult.Volume?.VolumeId;
-  expect(volumeId).toMatch(/^fsvol-[0-9a-f]{16}$/);
+  expect(volumeId).toMatch(/^fsvol-[0-9a-f]{17}$/);
   expect(volumeResult.Volume?.Lifecycle).toBe("CREATING");
 
   const snapshotResult = await fsx.send(
@@ -273,7 +273,7 @@ test("fsx data repository association and task round-trip", async () => {
     }),
   );
   const taskId = drtResult.DataRepositoryTask?.TaskId;
-  expect(taskId).toMatch(/^task-[0-9a-f]{16}$/);
+  expect(taskId).toMatch(/^task-[0-9a-f]{17}$/);
   expect(drtResult.DataRepositoryTask?.Lifecycle).toBe("PENDING");
 
   const describedDras = await fsx.send(
@@ -512,7 +512,7 @@ test("fsx backup copy and restore round-trip", async () => {
     }),
   );
   const volumeId = volumeFromBackupResult.Volume?.VolumeId;
-  expect(volumeId).toMatch(/^fsvol-[0-9a-f]{16}$/);
+  expect(volumeId).toMatch(/^fsvol-[0-9a-f]{17}$/);
 
   await fsx.send(new DeleteVolumeCommand({ VolumeId: volumeId }));
 

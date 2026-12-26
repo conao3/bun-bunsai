@@ -251,8 +251,8 @@ test("DataExchange job roundtrip", async () => {
       Details: {
         ImportAssetsFromS3: {
           AssetSources: [{ Bucket: "my-bucket", Key: "my-key" }],
-          DataSetId: "fake-dataset-id",
-          RevisionId: "fake-revision-id",
+          DataSetId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          RevisionId: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         },
       },
     }),
@@ -279,8 +279,8 @@ test("DataExchange job roundtrip", async () => {
       Details: {
         ImportAssetsFromS3: {
           AssetSources: [{ Bucket: "my-bucket", Key: "my-key2" }],
-          DataSetId: "fake-dataset-id",
-          RevisionId: "fake-revision-id",
+          DataSetId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          RevisionId: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         },
       },
     }),
@@ -302,7 +302,7 @@ test("DataExchange event action roundtrip", async () => {
         },
       },
       Event: {
-        RevisionPublished: { DataSetId: "fake-dataset-id" },
+        RevisionPublished: { DataSetId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
       },
     }),
   );
@@ -475,8 +475,8 @@ test("DataExchange StartJob conflict on double-start", async () => {
       Details: {
         ImportAssetsFromS3: {
           AssetSources: [{ Bucket: "b", Key: "k" }],
-          DataSetId: "ds",
-          RevisionId: "rv",
+          DataSetId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          RevisionId: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         },
       },
     }),

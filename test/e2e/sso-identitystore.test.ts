@@ -56,7 +56,7 @@ const ids = () =>
   new IdentitystoreClient({ endpoint, region, credentials, requestHandler });
 
 const INSTANCE_ARN = "arn:aws:sso:::instance/ssoins-bunsai0000000001";
-const IDENTITY_STORE_ID = "d-bunsai0001";
+const IDENTITY_STORE_ID = "d-0000000001";
 
 test("sso-admin: ListInstances returns seeded instance", async () => {
   const res = await sso().send(new ListInstancesCommand({}));

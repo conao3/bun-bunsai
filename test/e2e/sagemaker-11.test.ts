@@ -28,7 +28,7 @@ test("CreateTrial returns TrialArn", async () => {
     new CreateTrialCommand({
       TrialName: "bunsai-e2e-trial",
       ExperimentName: "bunsai-e2e-experiment",
-      DisplayName: "Bunsai E2E Trial",
+      DisplayName: "Bunsai-E2E-Trial",
     }),
   );
   expect(result.TrialArn).toBeDefined();
@@ -40,7 +40,7 @@ test("CreateTrialComponent returns TrialComponentArn", async () => {
   const result = await client.send(
     new CreateTrialComponentCommand({
       TrialComponentName: "bunsai-e2e-trial-component",
-      DisplayName: "Bunsai E2E Trial Component",
+      DisplayName: "Bunsai-E2E-Trial-Component",
     }),
   );
   expect(result.TrialComponentArn).toBeDefined();

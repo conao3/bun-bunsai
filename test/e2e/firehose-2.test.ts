@@ -151,7 +151,7 @@ describe("firehose tagging and encryption e2e", () => {
           Tags: [{ Key: "aws:foo", Value: "bar" }],
         }),
       ),
-    ).rejects.toMatchObject({ name: "InvalidArgumentException" });
+    ).rejects.toMatchObject({ name: "ValidationException" });
 
     await expect(
       client.send(

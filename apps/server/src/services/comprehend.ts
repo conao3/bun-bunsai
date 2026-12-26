@@ -961,7 +961,8 @@ const UpdateFlywheel: OperationHandler = (input, ctx) => {
 const StartFlywheelIteration: OperationHandler = (input, ctx) => {
   const arn = requireString(input, "FlywheelArn");
   const fw = requireFlywheel(ctx, arn);
-  const iterationId = makeJobId();
+  const iterationId =
+    new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const now = Date.now();
   const iter: StoredFlywheelIteration = {
     FlywheelArn: arn,

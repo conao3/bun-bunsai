@@ -1351,7 +1351,7 @@ const UpdateTableStorageOptimizer: OperationHandler = (_rawInput, _ctx) => {
 
 const StartQueryPlanning: OperationHandler = (rawInput, ctx) => {
   const input = asRecord(rawInput);
-  const queryId = generateId();
+  const queryId = crypto.randomUUID();
   const query: StoredQuery = {
     queryId,
     state: "FINISHED",

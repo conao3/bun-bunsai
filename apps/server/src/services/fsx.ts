@@ -709,7 +709,7 @@ const CreateDataRepositoryTask: OperationHandler = (input, ctx) => {
     throw awsError("BadRequest", "FileSystemId is required.", 400);
   }
   requireFileSystem(ctx, fileSystemId);
-  const taskId = `task-${hex(8)}`;
+  const taskId = `task-${hex(9).slice(0, 17)}`;
   const drt: StoredDataRepositoryTask = {
     TaskId: taskId,
     Type: taskType,
@@ -826,7 +826,7 @@ const CreateStorageVirtualMachine: OperationHandler = (input, ctx) => {
     throw awsError("BadRequest", "Name is required.", 400);
   }
   requireFileSystem(ctx, fileSystemId);
-  const svmId = `svm-${hex(8)}`;
+  const svmId = `svm-${hex(9).slice(0, 17)}`;
   const svm: StoredStorageVirtualMachine = {
     StorageVirtualMachineId: svmId,
     FileSystemId: fileSystemId,
@@ -867,7 +867,7 @@ const CreateVolume: OperationHandler = (input, ctx) => {
       storedSvmId = svmId;
     }
   }
-  const volumeId = `fsvol-${hex(8)}`;
+  const volumeId = `fsvol-${hex(9).slice(0, 17)}`;
   const volume: StoredVolume = {
     VolumeId: volumeId,
     FileSystemId: fileSystemId,
@@ -893,7 +893,7 @@ const CreateVolumeFromBackup: OperationHandler = (input, ctx) => {
     throw awsError("BadRequest", "Name is required.", 400);
   }
   const backup = requireBackup(ctx, backupId);
-  const volumeId = `fsvol-${hex(8)}`;
+  const volumeId = `fsvol-${hex(9).slice(0, 17)}`;
   const volume: StoredVolume = {
     VolumeId: volumeId,
     FileSystemId: backup.FileSystem.FileSystemId,

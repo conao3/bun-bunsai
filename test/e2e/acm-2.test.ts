@@ -206,7 +206,7 @@ test("ACM put and get account configuration round-trip", async () => {
   await client.send(
     new PutAccountConfigurationCommand({
       ExpiryEvents: { DaysBeforeExpiry: 30 },
-      IdempotencyToken: "test-token-acm2",
+      IdempotencyToken: "test_token_acm2",
     }),
   );
 

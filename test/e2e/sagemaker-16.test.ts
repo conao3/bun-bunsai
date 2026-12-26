@@ -31,7 +31,7 @@ test("CreateExperiment → DescribeExperiment → DeleteExperiment lifecycle", a
   const created = await client.send(
     new CreateExperimentCommand({
       ExperimentName: "bunsai-e2e-experiment-16",
-      DisplayName: "Bunsai E2E Experiment 16",
+      DisplayName: "Bunsai-E2E-Experiment-16",
       Description: "e2e test experiment chunk 14",
     }),
   );
@@ -51,7 +51,7 @@ test("CreateExperiment → DescribeExperiment → DeleteExperiment lifecycle", a
   expect(described.ExperimentArn).toContain(
     "experiment/bunsai-e2e-experiment-16",
   );
-  expect(described.DisplayName).toBe("Bunsai E2E Experiment 16");
+  expect(described.DisplayName).toBe("Bunsai-E2E-Experiment-16");
   expect(described.Description).toBe("e2e test experiment chunk 14");
   expect(described.CreationTime).toBeDefined();
   expect(described.LastModifiedTime).toBeDefined();

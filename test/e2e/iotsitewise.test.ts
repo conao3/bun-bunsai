@@ -124,14 +124,14 @@ test("IoTSiteWise asset lifecycle with association", async () => {
   await client.send(
     new AssociateAssetsCommand({
       assetId: parentId,
-      hierarchyId: "hierarchy-1",
+      hierarchyId: "00000000-0000-4000-8000-000000000001",
       childAssetId: childId,
     }),
   );
   const associated = await client.send(
     new ListAssociatedAssetsCommand({
       assetId: parentId,
-      hierarchyId: "hierarchy-1",
+      hierarchyId: "00000000-0000-4000-8000-000000000001",
     }),
   );
   expect((associated.assetSummaries ?? []).map((s) => s.id)).toContain(childId);
@@ -536,7 +536,7 @@ test("IoTSiteWise BatchPutAssetPropertyValue round-trip and history", async () =
 
 test("IoTSiteWise clientToken idempotency", async () => {
   const client = iotsitewise();
-  const clientToken = `token-${Date.now()}`;
+  const clientToken = crypto.randomUUID();
 
   const first = await client.send(
     new CreateAssetModelCommand({

@@ -2519,7 +2519,7 @@ const GetOpsSummary: OperationHandler = (input, ctx) => {
 };
 
 const CreateActivation: OperationHandler = (input, ctx) => {
-  const id = newId().replace(/-/g, "").slice(0, 16);
+  const id = crypto.randomUUID();
   const code = newId().replace(/-/g, "").slice(0, 20).toUpperCase();
   const now = nowIso();
   const expiry = new Date(Date.now() + 86400000).toISOString();

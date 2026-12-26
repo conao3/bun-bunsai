@@ -7,7 +7,7 @@ const model = lazyServiceModel(
   { targetPrefix: "AWSIdentityStore" },
 );
 
-const validIdentityStoreId = "d-bunsai0001" as const;
+const validIdentityStoreId = "d-0000000001" as const;
 
 const userKey = (storeId: string, userId: string): string =>
   `is:user:${storeId}:${userId}`;

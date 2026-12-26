@@ -29,7 +29,7 @@
     {
       "command": "ChangeResourceRecordSetsCommand",
       "input": {
-        "HostedZoneId": "${zone.Location}",
+        "HostedZoneId": "${zone.HostedZone.Id}",
         "ChangeBatch": {
           "Changes": [
             {
@@ -49,11 +49,11 @@
       },
       "ignorePaths": ["$metadata", "ChangeInfo.Id", "ChangeInfo.SubmittedAt"],
       "saveAs": null,
-      "refs": { "zone.Location": "zone" }
+      "refs": { "zone.HostedZone.Id": "zone" }
     },
     {
       "command": "ListResourceRecordSetsCommand",
-      "input": { "HostedZoneId": "${zone.Location}" },
+      "input": { "HostedZoneId": "${zone.HostedZone.Id}" },
       "expected": {
         "IsTruncated": false,
         "ResourceRecordSets": "<ANY>"
@@ -65,12 +65,12 @@
         "NextRecordType"
       ],
       "saveAs": null,
-      "refs": { "zone.Location": "zone" }
+      "refs": { "zone.HostedZone.Id": "zone" }
     },
     {
       "command": "ChangeResourceRecordSetsCommand",
       "input": {
-        "HostedZoneId": "${zone.Location}",
+        "HostedZoneId": "${zone.HostedZone.Id}",
         "ChangeBatch": {
           "Changes": [
             {
@@ -90,17 +90,17 @@
       },
       "ignorePaths": ["$metadata", "ChangeInfo.Id", "ChangeInfo.SubmittedAt"],
       "saveAs": null,
-      "refs": { "zone.Location": "zone" }
+      "refs": { "zone.HostedZone.Id": "zone" }
     },
     {
       "command": "DeleteHostedZoneCommand",
-      "input": { "Id": "${zone.Location}" },
+      "input": { "Id": "${zone.HostedZone.Id}" },
       "expected": {
         "ChangeInfo": { "Status": "INSYNC" }
       },
       "ignorePaths": ["$metadata", "ChangeInfo.Id", "ChangeInfo.SubmittedAt"],
       "saveAs": null,
-      "refs": { "zone.Location": "zone" }
+      "refs": { "zone.HostedZone.Id": "zone" }
     }
   ]
 }

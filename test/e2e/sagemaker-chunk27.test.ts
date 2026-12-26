@@ -131,7 +131,7 @@ test("UpdateCodeRepository → DescribeCodeRepository reflects update", async ()
       CodeRepositoryName: name,
       GitConfig: {
         SecretArn:
-          "arn:aws:secretsmanager:us-east-1:123456789012:secret/test-secret",
+          "arn:aws:secretsmanager:us-east-1:123456789012:secret:test-secret",
       },
     }),
   );
@@ -142,7 +142,7 @@ test("UpdateCodeRepository → DescribeCodeRepository reflects update", async ()
   );
   expect(described.CodeRepositoryName).toBe(name);
   expect(described.GitConfig?.SecretArn).toBe(
-    "arn:aws:secretsmanager:us-east-1:123456789012:secret/test-secret",
+    "arn:aws:secretsmanager:us-east-1:123456789012:secret:test-secret",
   );
 });
 

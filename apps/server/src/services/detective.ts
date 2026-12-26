@@ -583,7 +583,9 @@ const StartInvestigation: OperationHandler = (input, ctx) => {
   const entityArn = requireString(input, "EntityArn");
   const scopeStartTime = requireTimestamp(input, "ScopeStartTime");
   const scopeEndTime = requireTimestamp(input, "ScopeEndTime");
-  const investigationId = hex32();
+  const investigationId = BigInt("0x" + hex32().slice(0, 16))
+    .toString()
+    .padStart(21, "0");
   const investigation: StoredInvestigation = {
     GraphArn: graphArnValue,
     InvestigationId: investigationId,

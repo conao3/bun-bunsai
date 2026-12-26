@@ -279,7 +279,7 @@ test("datasync EFS location round-trip", async () => {
   const created = await datasync.send(
     new CreateLocationEfsCommand({
       EfsFilesystemArn:
-        "arn:aws:elasticfilesystem:us-east-1:000000000000:file-system/fs-12345678",
+        "arn:aws:elasticfilesystem:us-east-1:000000000000:file-system/fs-3f92cc3da219aad8b",
       Ec2Config: {
         SubnetArn: "arn:aws:ec2:us-east-1:000000000000:subnet/subnet-12345678",
         SecurityGroupArns: [
@@ -304,7 +304,7 @@ test("datasync FSx Windows location round-trip", async () => {
   const created = await datasync.send(
     new CreateLocationFsxWindowsCommand({
       FsxFilesystemArn:
-        "arn:aws:fsx:us-east-1:000000000000:file-system/fs-12345678",
+        "arn:aws:fsx:us-east-1:000000000000:file-system/fs-3f92cc3da219aad8b",
       SecurityGroupArns: [
         "arn:aws:ec2:us-east-1:000000000000:security-group/sg-12345678",
       ],
@@ -329,7 +329,7 @@ test("datasync FSx Lustre location round-trip", async () => {
   const created = await datasync.send(
     new CreateLocationFsxLustreCommand({
       FsxFilesystemArn:
-        "arn:aws:fsx:us-east-1:000000000000:file-system/fs-lustre01",
+        "arn:aws:fsx:us-east-1:000000000000:file-system/fs-98c737115d2acd7ee",
       SecurityGroupArns: [
         "arn:aws:ec2:us-east-1:000000000000:security-group/sg-12345678",
       ],
@@ -351,7 +351,7 @@ test("datasync FSx OpenZFS location round-trip", async () => {
   const created = await datasync.send(
     new CreateLocationFsxOpenZfsCommand({
       FsxFilesystemArn:
-        "arn:aws:fsx:us-east-1:000000000000:file-system/fs-openzfs01",
+        "arn:aws:fsx:us-east-1:000000000000:file-system/fs-3325cf97263d95e04",
       SecurityGroupArns: [
         "arn:aws:ec2:us-east-1:000000000000:security-group/sg-12345678",
       ],
@@ -374,7 +374,7 @@ test("datasync FSx ONTAP location round-trip", async () => {
   const created = await datasync.send(
     new CreateLocationFsxOntapCommand({
       StorageVirtualMachineArn:
-        "arn:aws:fsx:us-east-1:000000000000:storage-virtual-machine/fs-12345678/svm-12345678",
+        "arn:aws:fsx:us-east-1:000000000000:storage-virtual-machine/fs-3f92cc3da219aad8b/svm-00000000000000001",
       SecurityGroupArns: [
         "arn:aws:ec2:us-east-1:000000000000:security-group/sg-12345678",
       ],

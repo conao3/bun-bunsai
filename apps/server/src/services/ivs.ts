@@ -421,7 +421,7 @@ const getOrCreateLiveStream = (
   const id = newId();
   const liveStream: StoredStream = {
     channelArn: channel.arn,
-    streamId: `st-${id}`,
+    streamId: `st-${crypto.randomUUID().replaceAll("-", "").slice(0, 23)}`,
     playbackUrl: channel.playbackUrl,
     startTime: new Date().toISOString(),
     state: "LIVE",

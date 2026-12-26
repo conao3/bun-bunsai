@@ -167,7 +167,7 @@ test("IAM OIDC provider lifecycle: create, update, tag, list, delete", async () 
   const created = await client.send(
     new CreateOpenIDConnectProviderCommand({
       Url: "https://token.actions.githubusercontent.com",
-      ThumbprintList: ["aabbccdd1122"],
+      ThumbprintList: ["aabbccdd1122aabbccdd1122aabbccdd1122aabb"],
       ClientIDList: ["sts.amazonaws.com"],
     }),
   );

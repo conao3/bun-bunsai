@@ -385,7 +385,7 @@ const CreateWebACL: OperationHandler = (input, ctx) => {
       400,
     );
   }
-  const id = hexId();
+  const id = crypto.randomUUID();
   const acl: StoredWebACL = {
     Name: name,
     Id: id,
@@ -540,7 +540,7 @@ const CreateIPSet: OperationHandler = (input, ctx) => {
       400,
     );
   }
-  const id = hexId();
+  const id = crypto.randomUUID();
   const set: StoredIPSet = {
     Name: name,
     Id: id,
@@ -681,7 +681,7 @@ const CreateRegexPatternSet: OperationHandler = (input, ctx) => {
       400,
     );
   }
-  const id = hexId();
+  const id = crypto.randomUUID();
   const set: StoredRegexPatternSet = {
     Name: name,
     Id: id,
@@ -1255,7 +1255,7 @@ const CreateRuleGroup: OperationHandler = (input, ctx) => {
     );
   }
   const capacity = input["Capacity"];
-  const id = hexId();
+  const id = crypto.randomUUID();
   const group: StoredRuleGroup = {
     Name: name,
     Id: id,

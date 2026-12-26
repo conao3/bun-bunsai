@@ -562,7 +562,7 @@ test("LicenseManager report generator lifecycle", async () => {
         ],
       },
       ReportFrequency: { value: 1, period: "DAY" },
-      ClientToken: `tok-${crypto.randomUUID()}`,
+      ClientToken: crypto.randomUUID(),
       Description: "bunsai e2e report generator",
     }),
   );
@@ -589,7 +589,7 @@ test("LicenseManager report generator lifecycle", async () => {
         ],
       },
       ReportFrequency: { value: 7, period: "DAY" },
-      ClientToken: `tok-${crypto.randomUUID()}`,
+      ClientToken: crypto.randomUUID(),
     }),
   );
 

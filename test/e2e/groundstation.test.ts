@@ -59,8 +59,8 @@ const groundstation = () =>
 test("GroundStation mission profile roundtrip", async () => {
   const client = groundstation();
   const profileName = `bunsai-e2e-${Date.now()}`;
-  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${Date.now()}`;
-  const dataflowConfigArn = `arn:aws:groundstation:${region}:000000000000:config/antenna-downlink/${Date.now()}`;
+  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${crypto.randomUUID()}`;
+  const dataflowConfigArn = `arn:aws:groundstation:${region}:000000000000:config/antenna-downlink/${crypto.randomUUID()}`;
 
   const created = await client.send(
     new CreateMissionProfileCommand({
@@ -99,7 +99,7 @@ test("GroundStation mission profile roundtrip", async () => {
 
 test("GroundStation UpdateMissionProfile", async () => {
   const client = groundstation();
-  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${Date.now()}`;
+  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${crypto.randomUUID()}`;
 
   const created = await client.send(
     new CreateMissionProfileCommand({
@@ -239,7 +239,7 @@ test("GroundStation CreateDataflowEndpointGroupV2", async () => {
 
 test("GroundStation ephemeris roundtrip", async () => {
   const client = groundstation();
-  const satelliteId = "sat-bunsai-0001";
+  const satelliteId = "00000000-0000-4000-8000-000000000001";
 
   const created = await client.send(
     new CreateEphemerisCommand({
@@ -306,7 +306,7 @@ test("GroundStation contact roundtrip", async () => {
   const client = groundstation();
   const now = Math.floor(Date.now() / 1000);
   const missionProfileArn = `arn:aws:groundstation:${region}:000000000000:mission-profile/${crypto.randomUUID()}`;
-  const satArn = `arn:aws:groundstation:${region}:000000000000:satellite/sat-001`;
+  const satArn = `arn:aws:groundstation:${region}:000000000000:satellite/00000000-0000-4000-8000-000000000001`;
 
   const reserved = await client.send(
     new ReserveContactCommand({
@@ -350,7 +350,7 @@ test("GroundStation contact roundtrip", async () => {
   const describedVersion = await client.send(
     new DescribeContactVersionCommand({
       contactId,
-      versionId: versionId as unknown as number,
+      versionId,
     }),
   );
   expect(describedVersion.contactId).toBe(contactId);
@@ -417,7 +417,7 @@ test("GroundStation GetMinuteUsage", async () => {
 
 test("GroundStation tag operations", async () => {
   const client = groundstation();
-  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${Date.now()}`;
+  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${crypto.randomUUID()}`;
 
   const created = await client.send(
     new CreateMissionProfileCommand({
@@ -502,7 +502,7 @@ test("GroundStation agent operations", async () => {
 
 test("GroundStation tag round-trip: create-time tags + TagResource both reflected", async () => {
   const client = groundstation();
-  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${Date.now()}`;
+  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${crypto.randomUUID()}`;
 
   const created = await client.send(
     new CreateMissionProfileCommand({
@@ -547,7 +547,7 @@ test("GroundStation tag round-trip: create-time tags + TagResource both reflecte
 
 test("GroundStation ListMissionProfiles pagination", async () => {
   const client = groundstation();
-  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${Date.now()}`;
+  const trackingConfigArn = `arn:aws:groundstation:${region}:000000000000:config/tracking/${crypto.randomUUID()}`;
   const ids: string[] = [];
 
   for (let i = 0; i < 3; i++) {
@@ -594,7 +594,7 @@ test("GroundStation ListContacts filters by statusList/startTime/endTime", async
   const client = groundstation();
   const now = Math.floor(Date.now() / 1000);
   const missionProfileArn = `arn:aws:groundstation:${region}:000000000000:mission-profile/${crypto.randomUUID()}`;
-  const satArn = `arn:aws:groundstation:${region}:000000000000:satellite/sat-filter-test`;
+  const satArn = `arn:aws:groundstation:${region}:000000000000:satellite/00000000-0000-4000-8000-000000000001`;
 
   const reserved = await client.send(
     new ReserveContactCommand({
@@ -676,7 +676,7 @@ test("GroundStation DeleteConfig raises DependencyException when referenced", as
 
 test("GroundStation ephemeris status transitions to ENABLED/DISABLED", async () => {
   const client = groundstation();
-  const satelliteId = "sat-bunsai-0001";
+  const satelliteId = "00000000-0000-4000-8000-000000000001";
 
   const enabled = await client.send(
     new CreateEphemerisCommand({
@@ -684,7 +684,9 @@ test("GroundStation ephemeris status transitions to ENABLED/DISABLED", async () 
       name: `eph-enabled-${Date.now()}`,
       enabled: true,
       priority: 1,
-      ephemeris: { oem: { s3Object: { bucket: "b", key: "k", version: "1" } } },
+      ephemeris: {
+        oem: { s3Object: { bucket: "bunsai-test", key: "k", version: "1" } },
+      },
     }),
   );
   const enabledId = enabled.ephemerisId ?? "";
@@ -699,7 +701,9 @@ test("GroundStation ephemeris status transitions to ENABLED/DISABLED", async () 
       name: `eph-disabled-${Date.now()}`,
       enabled: false,
       priority: 1,
-      ephemeris: { oem: { s3Object: { bucket: "b", key: "k", version: "1" } } },
+      ephemeris: {
+        oem: { s3Object: { bucket: "bunsai-test", key: "k", version: "1" } },
+      },
     }),
   );
   const disabledId = disabled.ephemerisId ?? "";

@@ -165,7 +165,7 @@ test("WAFv2 GetWebACL id-mismatch returns WAFNonexistentItemException", async ()
       new GetWebACLCommand({
         Name: name,
         Scope: "REGIONAL",
-        Id: "wrong-id-0000-0000-0000-000000000000",
+        Id: "00000000-0000-4000-8000-000000000001",
       }),
     ),
   ).rejects.toThrow(WAFNonexistentItemException);

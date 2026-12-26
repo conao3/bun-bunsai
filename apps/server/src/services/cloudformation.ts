@@ -2600,7 +2600,7 @@ const ListResourceScanRelatedResources: OperationHandler = (input, ctx) => {
 };
 
 const RegisterPublisher: OperationHandler = (input, ctx) => {
-  const id = crypto.randomUUID();
+  const id = crypto.randomUUID().replaceAll("-", "");
   const pub: StoredPublisher = {
     PublisherId: id,
     PublisherStatus: "VERIFIED",

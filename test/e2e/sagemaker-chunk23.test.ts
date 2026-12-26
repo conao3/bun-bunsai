@@ -47,7 +47,7 @@ test("CreateProject → ListProjects includes it", async () => {
 
 test("ListProjects NameContains filter", async () => {
   const client = sagemaker();
-  const projectName = `proj-filter-chunk23-${Date.now()}`;
+  const projectName = `proj-filter-23-${Date.now()}`;
   await client.send(new CreateProjectCommand({ ProjectName: projectName }));
   const res = await client.send(
     new ListProjectsCommand({ NameContains: "filter-chunk23" }),

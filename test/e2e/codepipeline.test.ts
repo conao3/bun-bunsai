@@ -296,7 +296,7 @@ test("CodePipeline custom action type lifecycle", async () => {
   const got = await client.send(
     new GetActionTypeCommand({
       category: "Build",
-      owner: "Custom",
+      owner: "ThirdParty",
       provider,
       version: "1",
     }),
@@ -313,7 +313,7 @@ test("CodePipeline custom action type lifecycle", async () => {
   await client.send(
     new UpdateActionTypeCommand({
       actionType: {
-        id: { category: "Build", owner: "Custom", provider, version: "1" },
+        id: { category: "Build", owner: "ThirdParty", provider, version: "1" },
         executor: {
           configuration: {
             lambdaExecutorConfiguration: {
@@ -332,7 +332,7 @@ test("CodePipeline custom action type lifecycle", async () => {
   const gotUpdated = await client.send(
     new GetActionTypeCommand({
       category: "Build",
-      owner: "Custom",
+      owner: "ThirdParty",
       provider,
       version: "1",
     }),
@@ -351,7 +351,7 @@ test("CodePipeline custom action type lifecycle", async () => {
     client.send(
       new GetActionTypeCommand({
         category: "Build",
-        owner: "Custom",
+        owner: "ThirdParty",
         provider,
         version: "1",
       }),
@@ -522,7 +522,7 @@ test("CodePipeline PutApprovalResult", async () => {
       stageName: "Build",
       actionName: "Build",
       result: { status: "Approved", summary: "LGTM" },
-      token: "test-token",
+      token: "00000000-0000-4000-8000-000000000001",
     }),
   );
   expect(typeof result.approvedAt).toBeDefined();
@@ -637,7 +637,7 @@ test("CodePipeline AcknowledgeJob nonce validation", async () => {
     requestHandler: rh,
   });
 
-  const jobId = "e2e-nonce-job";
+  const jobId = "00000000-0000-4000-8000-000000000001";
   const validNonce = "nonce-valid-xyz";
   const scopeKey = "000000000000/us-east-1/codepipeline";
   if (!app.store.data.has(scopeKey)) {
@@ -732,7 +732,7 @@ test("CodePipeline fidelity gaps: clientRequestToken idempotency, stop state gua
     client.send(
       new StopPipelineExecutionCommand({
         pipelineName: name,
-        pipelineExecutionId: "nonexistent-exec-id",
+        pipelineExecutionId: "00000000-0000-4000-8000-000000000001",
         abandon: false,
       }),
     ),

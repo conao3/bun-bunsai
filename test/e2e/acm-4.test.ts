@@ -22,7 +22,7 @@ const acm = () =>
 
 test("ACM IdempotencyToken: same token returns same ARN", async () => {
   const client = acm();
-  const token = `idem-${crypto.randomUUID()}`;
+  const token = crypto.randomUUID().replaceAll("-", "");
 
   const first = await client.send(
     new RequestCertificateCommand({
@@ -50,14 +50,14 @@ test("ACM IdempotencyToken: different tokens create distinct certificates", asyn
     new RequestCertificateCommand({
       DomainName: "bunsai-acm4-difftoken.example.com",
       ValidationMethod: "DNS",
-      IdempotencyToken: `tok-a-${crypto.randomUUID()}`,
+      IdempotencyToken: crypto.randomUUID().replaceAll("-", ""),
     }),
   );
   const second = await client.send(
     new RequestCertificateCommand({
       DomainName: "bunsai-acm4-difftoken.example.com",
       ValidationMethod: "DNS",
-      IdempotencyToken: `tok-b-${crypto.randomUUID()}`,
+      IdempotencyToken: crypto.randomUUID().replaceAll("-", ""),
     }),
   );
 

@@ -45,7 +45,7 @@ const ids = () =>
   new IdentitystoreClient({ endpoint, region, credentials, requestHandler });
 
 const INSTANCE_ARN = "arn:aws:sso:::instance/ssoins-bunsai0000000001";
-const IDENTITY_STORE_ID = "d-bunsai0001";
+const IDENTITY_STORE_ID = "d-0000000001";
 const APP_PROVIDER_ARN = "arn:aws:sso::aws:applicationProvider/custom";
 
 test("sso-admin SSOADMIN-001: Application CRUD and access scope round-trip", async () => {
@@ -88,7 +88,9 @@ test("sso-admin SSOADMIN-001: Application CRUD and access scope round-trip", asy
     new PutApplicationAccessScopeCommand({
       ApplicationArn: appArn,
       Scope: "openid",
-      AuthorizedTargets: ["target-a"],
+      AuthorizedTargets: [
+        "arn:aws:sso::000000000000:application/ssoins-bunsai0000000001/apl-bunsai0000000001",
+      ],
     }),
   );
   const scopeRes = await sso().send(
@@ -98,7 +100,9 @@ test("sso-admin SSOADMIN-001: Application CRUD and access scope round-trip", asy
     }),
   );
   expect(scopeRes.Scope).toBe("openid");
-  expect(scopeRes.AuthorizedTargets).toContain("target-a");
+  expect(scopeRes.AuthorizedTargets).toContain(
+    "arn:aws:sso::000000000000:application/ssoins-bunsai0000000001/apl-bunsai0000000001",
+  );
 
   await sso().send(new DeleteApplicationCommand({ ApplicationArn: appArn }));
 
@@ -112,7 +116,7 @@ test("sso-admin SSOADMIN-001: DescribeApplication on unknown ARN throws Resource
     sso().send(
       new DescribeApplicationCommand({
         ApplicationArn:
-          "arn:aws:sso::000000000000:application/ssoins-bogus/apl-bogusarnxxx",
+          "arn:aws:sso::000000000000:application/ssoins-bogus00000000000/apl-bogus00000000000",
       }),
     ),
   ).rejects.toMatchObject({ name: "ResourceNotFoundException" });
@@ -128,7 +132,7 @@ test("sso-admin SSOADMIN-002: TrustedTokenIssuer CRUD with correct response shap
         OidcJwtConfiguration: {
           IssuerUrl: "https://example.com",
           ClaimAttributePath: "sub",
-          IdentityStoreAttributePath: "emails[primary eq true].value",
+          IdentityStoreAttributePath: "emails.value",
           JwksRetrievalOption: "OPEN_ID_DISCOVERY",
         },
       },
@@ -317,7 +321,8 @@ test("sso-admin SSOADMIN-005: TagResource on unknown ARN throws ResourceNotFound
     sso().send(
       new TagResourceCommand({
         InstanceArn: INSTANCE_ARN,
-        ResourceArn: "arn:aws:sso:::permissionSet/ssoins-bogus/ps-bogusxxx",
+        ResourceArn:
+          "arn:aws:sso:::permissionSet/ssoins-bogus00000000000/ps-bogus00000000000",
         Tags: [{ Key: "k", Value: "v" }],
       }),
     ),
@@ -386,7 +391,7 @@ test("sso-admin SSOADMIN-007: CreateAccountAssignment validates PrincipalId", as
         TargetType: "AWS_ACCOUNT",
         PermissionSetArn: psArn,
         PrincipalType: "USER",
-        PrincipalId: "nonexistent-user-id-00000000",
+        PrincipalId: "00000000-0000-4000-8000-000000000001",
       }),
     ),
   ).rejects.toMatchObject({ name: "ResourceNotFoundException" });

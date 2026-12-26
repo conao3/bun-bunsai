@@ -142,13 +142,13 @@ test("access lifecycle", async () => {
   const { ServerId: aServerId, ExternalId } = await transfer.send(
     new CreateAccessCommand({
       ServerId: serverId,
-      ExternalId: "S-1-5-21-example",
+      ExternalId: "S-1-5-21-12345",
       Role: "arn:aws:iam::000000000000:role/transfer-role",
       HomeDirectory: "/bucket/access",
     }),
   );
   expect(aServerId).toBe(serverId);
-  expect(ExternalId).toBe("S-1-5-21-example");
+  expect(ExternalId).toBe("S-1-5-21-12345");
 
   const described = await transfer.send(
     new DescribeAccessCommand({ ServerId: serverId, ExternalId: ExternalId! }),

@@ -2050,7 +2050,7 @@ const DeleteLifecyclePolicy: OperationHandler = (input, ctx) => {
 
 const StartResourceStateUpdate: OperationHandler = (input, ctx) => {
   const resourceArn = requireString(input, "resourceArn");
-  const id = crypto.randomUUID();
+  const id = `lce-${crypto.randomUUID()}`;
   const execution: StoredLifecycleExecution = {
     lifecycleExecutionId: id,
     lifecyclePolicyArn: undefined,

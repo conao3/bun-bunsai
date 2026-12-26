@@ -47,7 +47,7 @@ describe("logs e2e (HIGH gaps — CON-2049)", () => {
       "arn:aws:kms:us-east-1:123456789012:key/test-key",
     );
 
-    const arn = group?.arn ?? "";
+    const arn = group?.arn?.replace(/:\*$/, "") ?? "";
     const listed = await client.send(
       new ListTagsForResourceCommand({ resourceArn: arn }),
     );
@@ -87,7 +87,7 @@ describe("logs e2e (HIGH gaps — CON-2049)", () => {
     const described = await client.send(
       new DescribeLogGroupsCommand({ logGroupNamePrefix: groupName }),
     );
-    const arn = described.logGroups?.[0]?.arn ?? "";
+    const arn = described.logGroups?.[0]?.arn?.replace(/:\*$/, "") ?? "";
 
     await client.send(
       new PutMetricFilterCommand({
@@ -123,7 +123,7 @@ describe("logs e2e (HIGH gaps — CON-2049)", () => {
     const described2 = await client.send(
       new DescribeLogGroupsCommand({ logGroupNamePrefix: groupName }),
     );
-    const newArn = described2.logGroups?.[0]?.arn ?? "";
+    const newArn = described2.logGroups?.[0]?.arn?.replace(/:\*$/, "") ?? "";
     const tags = await client.send(
       new ListTagsForResourceCommand({ resourceArn: newArn }),
     );
@@ -135,7 +135,7 @@ describe("logs e2e (HIGH gaps — CON-2049)", () => {
   test("HIGH-4: TagResource throws ResourceNotFoundException for non-existent group", async () => {
     const client = logs();
     const fakeArn =
-      "arn:aws:logs:us-east-1:000000000000:log-group:nonexistent-group:*";
+      "arn:aws:logs:us-east-1:000000000000:log-group:nonexistent-group";
 
     await expect(
       client.send(
@@ -160,7 +160,7 @@ describe("logs e2e (HIGH gaps — CON-2049)", () => {
     const described = await client.send(
       new DescribeLogGroupsCommand({ logGroupNamePrefix: groupName }),
     );
-    const arn = described.logGroups?.[0]?.arn ?? "";
+    const arn = described.logGroups?.[0]?.arn?.replace(/:\*$/, "") ?? "";
 
     await client.send(
       new TagLogGroupCommand({

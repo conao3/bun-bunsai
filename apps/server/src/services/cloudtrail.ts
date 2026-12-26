@@ -1101,7 +1101,7 @@ const StartDashboardRefresh: OperationHandler = (input, ctx) => {
 };
 
 const StartQuery: OperationHandler = (input, ctx) => {
-  const queryId = generateId("query");
+  const queryId = crypto.randomUUID();
   const queryString =
     typeof input["QueryStatement"] === "string"
       ? (input["QueryStatement"] as string)
@@ -1248,7 +1248,7 @@ const StartImport: OperationHandler = (input, ctx) => {
   const providedImportId = typeof input["ImportId"] === "string";
   const importId = providedImportId
     ? (input["ImportId"] as string)
-    : generateId("import");
+    : crypto.randomUUID();
   const existing = ctx.store.get<StoredImport>(importKey(importId));
   if (
     existing &&

@@ -262,7 +262,7 @@ test("ClusterSchedulerConfig create and delete lifecycle", async () => {
 
   const clusterCreated = await client.send(
     new CreateClusterCommand({
-      ClusterName: "bunsai-e2e-cluster-sched",
+      ClusterName: "bunsaiclust1",
       InstanceGroups: [
         {
           InstanceGroupName: "group1",
@@ -280,14 +280,12 @@ test("ClusterSchedulerConfig create and delete lifecycle", async () => {
 
   const created = await client.send(
     new CreateClusterSchedulerConfigCommand({
-      Name: "bunsai-e2e-sched-config",
+      Name: "bunsaisched1",
       ClusterArn: clusterCreated.ClusterArn,
       SchedulerConfig: { PriorityClasses: [], FairShare: "Enabled" },
     }),
   );
-  expect(created.ClusterSchedulerConfigArn).toContain(
-    "bunsai-e2e-sched-config",
-  );
+  expect(created.ClusterSchedulerConfigArn).toContain("bunsaisched1");
 
   await client.send(
     new DeleteClusterSchedulerConfigCommand({

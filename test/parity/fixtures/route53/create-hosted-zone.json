@@ -34,7 +34,7 @@
     },
     {
       "command": "GetHostedZoneCommand",
-      "input": { "Id": "${zone.Location}" },
+      "input": { "Id": "${zone.HostedZone.Id}" },
       "expected": {
         "HostedZone": {
           "Name": "parity-route53.example.com.",
@@ -48,17 +48,17 @@
       },
       "ignorePaths": ["$metadata", "HostedZone.Id"],
       "saveAs": null,
-      "refs": { "zone.Location": "zone" }
+      "refs": { "zone.HostedZone.Id": "zone" }
     },
     {
       "command": "DeleteHostedZoneCommand",
-      "input": { "Id": "${zone.Location}" },
+      "input": { "Id": "${zone.HostedZone.Id}" },
       "expected": {
         "ChangeInfo": { "Status": "INSYNC" }
       },
       "ignorePaths": ["$metadata", "ChangeInfo.Id", "ChangeInfo.SubmittedAt"],
       "saveAs": null,
-      "refs": { "zone.Location": "zone" }
+      "refs": { "zone.HostedZone.Id": "zone" }
     }
   ]
 }

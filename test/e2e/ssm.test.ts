@@ -270,7 +270,7 @@ describe("ssm e2e", () => {
 
   test("OpsMetadata lifecycle", async () => {
     const client = ssm();
-    const resourceId = "arn:aws:e2e:us-east-1:123456789012:resource/bunsai-e2e";
+    const resourceId = "resource/bunsai-e2e";
 
     const created = await client.send(
       new CreateOpsMetadataCommand({ ResourceId: resourceId }),

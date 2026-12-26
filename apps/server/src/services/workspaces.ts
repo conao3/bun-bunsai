@@ -254,7 +254,7 @@ const CreateWorkspaces: OperationHandler = (input, ctx) => {
     const directoryId = requireString(request, "DirectoryId");
     const userName = requireString(request, "UserName");
     const bundleId = requireString(request, "BundleId");
-    const id = `ws-${crypto.randomUUID().slice(0, 9)}`;
+    const id = `ws-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
     const workspace: StoredWorkspace = {
       WorkspaceId: id,
       DirectoryId: directoryId,
@@ -471,7 +471,7 @@ const DeleteWorkspaceBundle: OperationHandler = (input, ctx) => {
 
 const CreateWorkspaceImage: OperationHandler = (input, ctx) => {
   const name = requireString(input, "Name");
-  const id = `wsi-${crypto.randomUUID().slice(0, 8)}`;
+  const id = `wsi-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const image: StoredWorkspaceImage = {
     ImageId: id,
     Name: name,
@@ -510,7 +510,7 @@ const DescribeWorkspaceImages: OperationHandler = (input, ctx) => {
 
 const CopyWorkspaceImage: OperationHandler = (input, ctx) => {
   const name = requireString(input, "Name");
-  const id = `wsi-${crypto.randomUUID().slice(0, 8)}`;
+  const id = `wsi-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const image: StoredWorkspaceImage = {
     ImageId: id,
     Name: name,
@@ -527,7 +527,7 @@ const CopyWorkspaceImage: OperationHandler = (input, ctx) => {
 
 const ImportWorkspaceImage: OperationHandler = (input, ctx) => {
   const name = requireString(input, "ImageName");
-  const id = `wsi-${crypto.randomUUID().slice(0, 8)}`;
+  const id = `wsi-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const image: StoredWorkspaceImage = {
     ImageId: id,
     Name: name,
@@ -544,7 +544,7 @@ const ImportWorkspaceImage: OperationHandler = (input, ctx) => {
 
 const ImportCustomWorkspaceImage: OperationHandler = (input, ctx) => {
   const name = requireString(input, "ImageName");
-  const id = `wsi-${crypto.randomUUID().slice(0, 8)}`;
+  const id = `wsi-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const image: StoredWorkspaceImage = {
     ImageId: id,
     Name: name,
@@ -561,7 +561,7 @@ const ImportCustomWorkspaceImage: OperationHandler = (input, ctx) => {
 
 const CreateUpdatedWorkspaceImage: OperationHandler = (input, ctx) => {
   const name = requireString(input, "Name");
-  const id = `wsi-${crypto.randomUUID().slice(0, 8)}`;
+  const id = `wsi-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const image: StoredWorkspaceImage = {
     ImageId: id,
     Name: name,
@@ -1113,7 +1113,7 @@ const CreateWorkspacesPool: OperationHandler = (input, ctx) => {
   const poolName = requireString(input, "PoolName");
   const bundleId = requireString(input, "BundleId");
   const directoryId = requireString(input, "DirectoryId");
-  const id = `wspool-${crypto.randomUUID().slice(0, 8)}`;
+  const id = `wspool-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const capacity = input["Capacity"];
   const desiredSessions =
     typeof capacity === "object" && capacity !== null
@@ -1237,7 +1237,7 @@ const TerminateWorkspacesPoolSession: OperationHandler = (input, ctx) => {
 
 const CreateAccountLinkInvitation: OperationHandler = (input, ctx) => {
   const targetAccountId = requireString(input, "TargetAccountId");
-  const id = crypto.randomUUID().slice(0, 8);
+  const id = `link-${crypto.randomUUID().slice(0, 8)}`;
   const link: StoredAccountLink = {
     AccountLinkId: id,
     AccountLinkStatus: "PENDING_ACCEPTANCE",
@@ -1469,7 +1469,7 @@ const MigrateWorkspace: OperationHandler = (input, ctx) => {
     workspaceKey(sourceId),
     `Workspace not found: ${sourceId}`,
   );
-  const newId = `ws-${crypto.randomUUID().slice(0, 9)}`;
+  const newId = `ws-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
   const newWs: StoredWorkspace = {
     ...ws,
     WorkspaceId: newId,
@@ -1531,7 +1531,7 @@ const CreateStandbyWorkspaces: OperationHandler = (input, ctx) => {
   const pending = standbyWorkspaces.map((req) => {
     const primaryWorkspaceId = String(req["PrimaryWorkspaceId"] ?? "");
     const directoryId = String(req["DirectoryId"] ?? "");
-    const id = `ws-${crypto.randomUUID().slice(0, 9)}`;
+    const id = `ws-${crypto.randomUUID().replaceAll("-", "").slice(0, 9)}`;
     return {
       StandbyWorkspaceId: id,
       DirectoryId: directoryId,

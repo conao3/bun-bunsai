@@ -113,7 +113,7 @@ test("AuditSuppression lifecycle", async () => {
   const client = iot();
   const sfx = suffix();
   const checkName = "DEVICE_CERTIFICATE_EXPIRING_CHECK";
-  const resourceIdentifier = { deviceCertificateId: `cert-${sfx}` };
+  const resourceIdentifier = { deviceCertificateId: "a".repeat(64) };
 
   await client.send(
     new CreateAuditSuppressionCommand({

@@ -120,9 +120,9 @@ test("WorkSpaces workspace start/stop/reboot", async () => {
     new CreateWorkspacesCommand({
       Workspaces: [
         {
-          DirectoryId: "d-lifecycle",
+          DirectoryId: "d-e48542f0be",
           UserName: "lc-user",
-          BundleId: "wsb-lc01",
+          BundleId: "wsb-df1d271c88",
         },
       ],
     }),
@@ -177,26 +177,26 @@ test("WorkSpaces directory register/describe/deregister", async () => {
 
   const registered = await client.send(
     new RegisterWorkspaceDirectoryCommand({
-      DirectoryId: "d-testdir001",
-      SubnetIds: ["subnet-aaa", "subnet-bbb"],
+      DirectoryId: "d-a3cab71567",
+      SubnetIds: ["subnet-84262c31", "subnet-ce804067"],
       WorkspaceDirectoryName: "TestDir",
     }),
   );
-  expect(registered.DirectoryId).toBe("d-testdir001");
+  expect(registered.DirectoryId).toBe("d-a3cab71567");
   expect(registered.State).toBe("REGISTERED");
 
   const described = await client.send(
-    new DescribeWorkspaceDirectoriesCommand({ DirectoryIds: ["d-testdir001"] }),
+    new DescribeWorkspaceDirectoriesCommand({ DirectoryIds: ["d-a3cab71567"] }),
   );
   expect(described.Directories?.length).toBe(1);
-  expect(described.Directories?.[0]?.DirectoryId).toBe("d-testdir001");
+  expect(described.Directories?.[0]?.DirectoryId).toBe("d-a3cab71567");
 
   await client.send(
-    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-testdir001" }),
+    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-a3cab71567" }),
   );
 
   const afterDereg = await client.send(
-    new DescribeWorkspaceDirectoriesCommand({ DirectoryIds: ["d-testdir001"] }),
+    new DescribeWorkspaceDirectoriesCommand({ DirectoryIds: ["d-a3cab71567"] }),
   );
   expect(afterDereg.Directories?.length).toBe(0);
 });
@@ -208,7 +208,7 @@ test("WorkSpaces bundle create/describe/update/delete", async () => {
     new CreateWorkspaceBundleCommand({
       BundleName: "TestBundle",
       BundleDescription: "A test bundle",
-      ImageId: "wsi-test001",
+      ImageId: "wsi-a4c7964f80",
       ComputeType: { Name: "VALUE" },
       UserStorage: { Capacity: "50" },
       RootStorage: { Capacity: "80" },
@@ -226,7 +226,7 @@ test("WorkSpaces bundle create/describe/update/delete", async () => {
   await client.send(
     new UpdateWorkspaceBundleCommand({
       BundleId: bundleId,
-      ImageId: "wsi-test002",
+      ImageId: "wsi-e4cf8939c0",
     }),
   );
 
@@ -245,9 +245,9 @@ test("WorkSpaces image create/describe", async () => {
     new CreateWorkspacesCommand({
       Workspaces: [
         {
-          DirectoryId: "d-img001",
+          DirectoryId: "d-9d49730070",
           UserName: "img-user",
-          BundleId: "wsb-img01",
+          BundleId: "wsb-264e4fa39d",
         },
       ],
     }),
@@ -307,26 +307,26 @@ test("WorkSpaces ip-group create/authorize/describe/delete", async () => {
 
   const registered = await client.send(
     new RegisterWorkspaceDirectoryCommand({
-      DirectoryId: "d-iptest001",
-      SubnetIds: ["subnet-ccc"],
+      DirectoryId: "d-29a02752f0",
+      SubnetIds: ["subnet-2b0200ff"],
     }),
   );
   expect(registered.State).toBe("REGISTERED");
 
   await client.send(
     new AssociateIpGroupsCommand({
-      DirectoryId: "d-iptest001",
+      DirectoryId: "d-29a02752f0",
       GroupIds: [groupId],
     }),
   );
 
   const dirAfterAssoc = await client.send(
-    new DescribeWorkspaceDirectoriesCommand({ DirectoryIds: ["d-iptest001"] }),
+    new DescribeWorkspaceDirectoriesCommand({ DirectoryIds: ["d-29a02752f0"] }),
   );
   expect(dirAfterAssoc.Directories?.[0]?.ipGroupIds).toContain(groupId);
 
   await client.send(
-    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-iptest001" }),
+    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-29a02752f0" }),
   );
 });
 
@@ -341,15 +341,15 @@ test("WorkSpaces connection-alias create/associate/describe/delete", async () =>
 
   await client.send(
     new RegisterWorkspaceDirectoryCommand({
-      DirectoryId: "d-alias001",
-      SubnetIds: ["subnet-ddd"],
+      DirectoryId: "d-d1c94c5c5c",
+      SubnetIds: ["subnet-da901016"],
     }),
   );
 
   const assoc = await client.send(
     new AssociateConnectionAliasCommand({
       AliasId: aliasId,
-      ResourceId: "d-alias001",
+      ResourceId: "d-d1c94c5c5c",
     }),
   );
   expect(assoc.ConnectionIdentifier).toBeDefined();
@@ -370,7 +370,7 @@ test("WorkSpaces connection-alias create/associate/describe/delete", async () =>
   expect(afterDisassoc.ConnectionAliases?.[0]?.Associations?.length).toBe(0);
 
   await client.send(
-    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-alias001" }),
+    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-d1c94c5c5c" }),
   );
 });
 
@@ -379,14 +379,14 @@ test("WorkSpaces connect-client-add-in create/describe/update/delete", async () 
 
   await client.send(
     new RegisterWorkspaceDirectoryCommand({
-      DirectoryId: "d-addon001",
-      SubnetIds: ["subnet-eee"],
+      DirectoryId: "d-c82ca6a450",
+      SubnetIds: ["subnet-2e33a769"],
     }),
   );
 
   const created = await client.send(
     new CreateConnectClientAddInCommand({
-      ResourceId: "d-addon001",
+      ResourceId: "d-c82ca6a450",
       Name: "TestAddIn",
       URL: "https://connect.example.com",
     }),
@@ -395,7 +395,7 @@ test("WorkSpaces connect-client-add-in create/describe/update/delete", async () 
   const addInId = created.AddInId as string;
 
   const described = await client.send(
-    new DescribeConnectClientAddInsCommand({ ResourceId: "d-addon001" }),
+    new DescribeConnectClientAddInsCommand({ ResourceId: "d-c82ca6a450" }),
   );
   expect(described.AddIns?.length).toBe(1);
   expect(described.AddIns?.[0]?.Name).toBe("TestAddIn");
@@ -403,18 +403,18 @@ test("WorkSpaces connect-client-add-in create/describe/update/delete", async () 
   await client.send(
     new UpdateConnectClientAddInCommand({
       AddInId: addInId,
-      ResourceId: "d-addon001",
+      ResourceId: "d-c82ca6a450",
       Name: "UpdatedAddIn",
     }),
   );
 
   const afterUpdate = await client.send(
-    new DescribeConnectClientAddInsCommand({ ResourceId: "d-addon001" }),
+    new DescribeConnectClientAddInsCommand({ ResourceId: "d-c82ca6a450" }),
   );
   expect(afterUpdate.AddIns?.[0]?.Name).toBe("UpdatedAddIn");
 
   await client.send(
-    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-addon001" }),
+    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-c82ca6a450" }),
   );
 });
 
@@ -425,8 +425,8 @@ test("WorkSpaces pool create/start/stop/terminate", async () => {
     new CreateWorkspacesPoolCommand({
       PoolName: "TestPool",
       Description: "A test pool",
-      BundleId: "wsb-pool01",
-      DirectoryId: "d-pool001",
+      BundleId: "wsb-c3afd3ac25",
+      DirectoryId: "d-f622843548",
       Capacity: { DesiredUserSessions: 5 },
     }),
   );
@@ -496,14 +496,14 @@ test("WorkSpaces describe account / client branding", async () => {
 
   await client.send(
     new RegisterWorkspaceDirectoryCommand({
-      DirectoryId: "d-brand001",
-      SubnetIds: ["subnet-fff"],
+      DirectoryId: "d-3a191c4cdd",
+      SubnetIds: ["subnet-d4b1b91a"],
     }),
   );
 
   await client.send(
     new ImportClientBrandingCommand({
-      ResourceId: "d-brand001",
+      ResourceId: "d-3a191c4cdd",
       DeviceTypeWindows: {
         Logo: undefined,
         SupportEmail: "support@example.com",
@@ -512,12 +512,12 @@ test("WorkSpaces describe account / client branding", async () => {
   );
 
   const branding = await client.send(
-    new DescribeClientBrandingCommand({ ResourceId: "d-brand001" }),
+    new DescribeClientBrandingCommand({ ResourceId: "d-3a191c4cdd" }),
   );
   expect(branding.DeviceTypeWindows).toBeDefined();
 
   await client.send(
-    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-brand001" }),
+    new DeregisterWorkspaceDirectoryCommand({ DirectoryId: "d-3a191c4cdd" }),
   );
 });
 
@@ -528,9 +528,9 @@ test("WorkSpaces delete tags", async () => {
     new CreateWorkspacesCommand({
       Workspaces: [
         {
-          DirectoryId: "d-dtags",
+          DirectoryId: "d-1cbfe2a952",
           UserName: "dtags-user",
-          BundleId: "wsb-dtags",
+          BundleId: "wsb-17d2f5bcf9",
         },
       ],
     }),
@@ -568,14 +568,22 @@ test("WorkSpaces fidelity: PENDING state, unique IP, ConnectionStatus, ModifyWor
   const c1 = await client.send(
     new CreateWorkspacesCommand({
       Workspaces: [
-        { DirectoryId: "d-fidelity", UserName: "fuser1", BundleId: "wsb-f1" },
+        {
+          DirectoryId: "d-bffb8bcece",
+          UserName: "fuser1",
+          BundleId: "wsb-c418ced62e",
+        },
       ],
     }),
   );
   const c2 = await client.send(
     new CreateWorkspacesCommand({
       Workspaces: [
-        { DirectoryId: "d-fidelity", UserName: "fuser2", BundleId: "wsb-f1" },
+        {
+          DirectoryId: "d-bffb8bcece",
+          UserName: "fuser2",
+          BundleId: "wsb-c418ced62e",
+        },
       ],
     }),
   );
@@ -648,19 +656,19 @@ test("WorkSpaces fidelity: PENDING state, unique IP, ConnectionStatus, ModifyWor
   ).toBe(80);
 
   const allInDir = await client.send(
-    new DescribeWorkspacesCommand({ DirectoryId: "d-fidelity" }),
+    new DescribeWorkspacesCommand({ DirectoryId: "d-bffb8bcece" }),
   );
   expect(allInDir.Workspaces?.length ?? 0).toBeGreaterThanOrEqual(2);
 
   const page1 = await client.send(
-    new DescribeWorkspacesCommand({ DirectoryId: "d-fidelity", Limit: 1 }),
+    new DescribeWorkspacesCommand({ DirectoryId: "d-bffb8bcece", Limit: 1 }),
   );
   expect(page1.Workspaces?.length).toBe(1);
   expect(page1.NextToken).toBeDefined();
 
   const page2 = await client.send(
     new DescribeWorkspacesCommand({
-      DirectoryId: "d-fidelity",
+      DirectoryId: "d-bffb8bcece",
       Limit: 1,
       NextToken: page1.NextToken,
     }),

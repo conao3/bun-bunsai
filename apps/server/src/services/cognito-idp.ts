@@ -747,7 +747,7 @@ const deviceType = (device: StoredDevice): Record<string, unknown> => ({
 const CreateUserPool: OperationHandler = (input, ctx) => {
   const name = requireString(input, "PoolName");
   const region = ctx.region;
-  const suffix = crypto.randomUUID().slice(0, 9);
+  const suffix = crypto.randomUUID().replaceAll("-", "").slice(0, 9);
   const poolId = `${region}_${suffix}`;
   const now = Math.floor(Date.now() / 1000);
   const mfa =

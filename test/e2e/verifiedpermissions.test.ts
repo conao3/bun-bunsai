@@ -578,7 +578,7 @@ test("VP-2: wildcard permit(principal, action, resource) grants ALLOW", async ()
     new IsAuthorizedCommand({
       policyStoreId: storeId,
       principal: { entityType: "AnyUser", entityId: "anyone" },
-      action: { actionType: "AnyAction", actionId: "anything" },
+      action: { actionType: "Example::Action", actionId: "anything" },
       resource: { entityType: "AnyResource", entityId: "anything" },
     }),
   );
@@ -629,7 +629,7 @@ test("VP-3: IsAuthorizedWithToken JWT decode + policy evaluation", async () => {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=/g, "");
-  const token = `${jwtHeader}.${jwtPayload}.`;
+  const token = `${jwtHeader}.${jwtPayload}.test`;
 
   const allowResult = await client.send(
     new IsAuthorizedWithTokenCommand({
@@ -647,7 +647,7 @@ test("VP-3: IsAuthorizedWithToken JWT decode + policy evaluation", async () => {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=/g, "");
-  const denyToken = `${jwtHeader}.${denyPayload}.`;
+  const denyToken = `${jwtHeader}.${denyPayload}.test`;
 
   const denyResult = await client.send(
     new IsAuthorizedWithTokenCommand({
@@ -704,7 +704,7 @@ test("VP-3: BatchIsAuthorizedWithToken per-request evaluation", async () => {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=/g, "");
-  const token = `${jwtHeader}.${jwtPayload}.`;
+  const token = `${jwtHeader}.${jwtPayload}.test`;
 
   const batch = await client.send(
     new BatchIsAuthorizedWithTokenCommand({

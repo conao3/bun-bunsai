@@ -678,7 +678,8 @@ test("Shield tag operations reject unknown resource ARN", async () => {
   await expect(
     client.send(
       new TagResourceCommand({
-        ResourceARN: "not-an-arn",
+        ResourceARN:
+          "arn:aws:shield::000000000000:protection/00000000-0000-4000-8000-000000000001",
         Tags: [{ Key: "k", Value: "v" }],
       }),
     ),

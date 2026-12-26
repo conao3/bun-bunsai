@@ -184,7 +184,7 @@ test("Forecast dataset import job lifecycle", async () => {
       DataSource: {
         S3Config: {
           Path: "s3://bucket/key",
-          RoleArn: "arn:aws:iam::123456789012:role/role",
+          RoleArn: "arn:aws:forecast:us-east-1:123456789012:role/role",
         },
       },
     }),
@@ -336,7 +336,7 @@ test("Forecast forecast export job lifecycle", async () => {
       Destination: {
         S3Config: {
           Path: "s3://bucket/key",
-          RoleArn: "arn:aws:iam::123456789012:role/role",
+          RoleArn: "arn:aws:forecast:us-east-1:123456789012:role/role",
         },
       },
     }),
@@ -427,7 +427,7 @@ test("Forecast explainability export lifecycle", async () => {
       Destination: {
         S3Config: {
           Path: "s3://bucket/key",
-          RoleArn: "arn:aws:iam::123456789012:role/role",
+          RoleArn: "arn:aws:forecast:us-east-1:123456789012:role/role",
         },
       },
     }),
@@ -509,7 +509,7 @@ test("Forecast predictor backtest export job lifecycle", async () => {
       Destination: {
         S3Config: {
           Path: "s3://bucket/key",
-          RoleArn: "arn:aws:iam::123456789012:role/role",
+          RoleArn: "arn:aws:forecast:us-east-1:123456789012:role/role",
         },
       },
     }),
@@ -673,7 +673,7 @@ test("Forecast what-if forecast export lifecycle", async () => {
       Destination: {
         S3Config: {
           Path: "s3://bucket/key",
-          RoleArn: "arn:aws:iam::123456789012:role/role",
+          RoleArn: "arn:aws:forecast:us-east-1:123456789012:role/role",
         },
       },
     }),

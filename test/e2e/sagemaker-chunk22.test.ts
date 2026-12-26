@@ -192,7 +192,7 @@ test("CreatePartnerApp → ListPartnerApps includes it", async () => {
 
   await client.send(
     new CreatePartnerAppCommand({
-      Name: "bunsai-e2e-pa-22",
+      Name: "bunsaie2epa22",
       Type: "lakera-guard",
       ExecutionRoleArn: "arn:aws:iam::123456789012:role/bunsai-role",
       Tier: "Advanced",
@@ -201,9 +201,9 @@ test("CreatePartnerApp → ListPartnerApps includes it", async () => {
   );
 
   const listed = await client.send(new ListPartnerAppsCommand({}));
-  const found = listed.Summaries!.find((a) => a.Name === "bunsai-e2e-pa-22");
+  const found = listed.Summaries!.find((a) => a.Name === "bunsaie2epa22");
   expect(found).toBeDefined();
-  expect(found!.Arn).toContain("partner-app/bunsai-e2e-pa-22");
+  expect(found!.Arn).toContain("partner-app/bunsaie2epa22");
   expect(found!.Type).toBe("lakera-guard");
 });
 

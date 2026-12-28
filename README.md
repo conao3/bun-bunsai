@@ -31,14 +31,14 @@ aws --endpoint-url http://127.0.0.1:4566 s3 mb s3://demo
 - **In-memory state snapshots**: Save and restore emulator state via `/__bunsai/*` endpoints for fast test isolation.
 - **Live request inspection**: Stream incoming AWS API calls over SSE or browse them in `/__dashboard/`.
 
-| Protocol | Emulated services |
-| --- | --- |
-| `json` | 74 |
-| `rest-json` | 56 |
-| `query` | 11 |
-| `rest-xml` | 4 |
-| `ec2` | 1 |
-| **Total** | **146** |
+| Protocol    | Emulated services |
+| ----------- | ----------------- |
+| `json`      | 74                |
+| `rest-json` | 56                |
+| `query`     | 11                |
+| `rest-xml`  | 4                 |
+| `ec2`       | 1                 |
+| **Total**   | **146**           |
 
 ## Documentation
 
